@@ -75,7 +75,7 @@ const imageMap: Record<
     full: CommercialFull,
     small: CommercialSmall,
   },
-  'Land Acquisition & Development Advisory': {
+  'Land Acquisition & Advisory': {
     full: LandAcquisitionFull,
     small: LandAcquisitionSmall,
   },
@@ -83,13 +83,9 @@ const imageMap: Record<
     full: PropertyManagementFull,
     small: PropertyManagementSmall,
   },
-  'Renovation & Interior/Exterior Design': {
+  'Wephco Signature Living': {
     full: RenovationFull,
     small: RenovationSmall,
-  },
-  'Escrow Verification': {
-    full: EscrowFull,
-    small: EscrowSmall,
   },
   'Acquisition Consultation': {
     full: AcquisitionConsultationFull,

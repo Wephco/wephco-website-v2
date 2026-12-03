@@ -12,26 +12,26 @@ const Footer = () => {
                     <Link href='/'><Image src={logo.src} alt='logo' width={200} height={200} className='' /></Link>
                 </div>
 
-                <div className='col-span-1 flex flex-col items-center gap-5'>
+                <div className='col-span-1 flex flex-col items-center gap-1'>
                     <h5 className='uppercase text-gray-500 font-semibold font-roboto hidden md:flex'>Company</h5>
-                    <Link href='/about' className='font-semibold text-white text-sm uppercase leading-6 hover:underline'>About</Link>
-                    <Link href='/careers' className='font-semibold text-white text-sm uppercase leading-6 hover:underline'>Careers</Link>
-                    <Link href='/press' className='font-semibold text-white text-sm uppercase leading-6 hover:underline'>Press</Link>
+                    <Link href='/about' className='font-semibold text-white text-sm uppercase leading-6 hover:underline inline-flex min-h-11 items-center'>About</Link>
+                    <Link href='/careers' className='font-semibold text-white text-sm uppercase leading-6 hover:underline inline-flex min-h-11 items-center'>Careers</Link>
+                    <Link href='/press' className='font-semibold text-white text-sm uppercase leading-6 hover:underline inline-flex min-h-11 items-center'>Press</Link>
                 </div>
-                <div className='col-span-1 flex flex-col items-center gap-5'>
-                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline' href='/properties'>Buy</Link>
-                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline' href='/sell'>Sell</Link>
-                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline' href='/affiliates'>Affiliates</Link>
-                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline' href='/contact-us'>Contact Us</Link>
-                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline' href='/auth/login'>Login</Link>
-                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline' href='/property-management'>Property Management</Link>
+                <div className='col-span-1 flex flex-col items-center gap-1'>
+                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline inline-flex min-h-11 items-center' href='/properties'>Buy</Link>
+                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline inline-flex min-h-11 items-center' href='/sell'>Sell</Link>
+                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline inline-flex min-h-11 items-center' href='/affiliates'>Affiliates</Link>
+                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline inline-flex min-h-11 items-center' href='/contact-us'>Contact Us</Link>
+                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline inline-flex min-h-11 items-center' href='/auth/login'>Login</Link>
+                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline inline-flex min-h-11 items-center' href='/property-management'>Property Management</Link>
                 </div>
-                <div className='col-span-1 flex flex-col items-center gap-5'>
+                <div className='col-span-1 flex flex-col items-center gap-1'>
                     <h5 className='uppercase text-gray-500 font-semibold font-roboto hidden md:flex'>Resources</h5>
-                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline' href='/blog'>Blog</Link>
-                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline' href='/privacy-policy'>Privacy Policy</Link>
-                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline' href='/refund-policy'>Refund Policy</Link>
-                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline' href='/terms-of-service'>Terms of Service</Link>
+                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline inline-flex min-h-11 items-center' href='/blog'>Blog</Link>
+                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline inline-flex min-h-11 items-center' href='/privacy-policy'>Privacy Policy</Link>
+                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline inline-flex min-h-11 items-center' href='/refund-policy'>Refund Policy</Link>
+                    <Link className='font-semibold text-white text-sm uppercase leading-6 hover:underline inline-flex min-h-11 items-center' href='/terms-of-service'>Terms of Service</Link>
                 </div>
             </div>
             <hr className='text-gray-300' />

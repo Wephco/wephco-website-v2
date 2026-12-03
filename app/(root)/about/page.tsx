@@ -883,10 +883,10 @@ export default function AboutPage() {
                   <Phone className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                   <div>
                     <p className="font-bold text-white">Telephone Inquiries</p>
-                    <a href="tel:+2349161246300" className="text-primary hover:underline block mt-0.5">
+                    <a href="tel:+2349161246300" className="text-primary hover:underline block mt-0.5 py-1.5">
                       +234 916 124 6300
                     </a>
-                    <a href="tel:+2347013789744" className="text-primary hover:underline block">
+                    <a href="tel:+2347013789744" className="text-primary hover:underline block py-1.5">
                       +234 701 378 9744
                     </a>
                   </div>
@@ -896,7 +896,7 @@ export default function AboutPage() {
                   <Mail className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                   <div>
                     <p className="font-bold text-white">Secure Email</p>
-                    <a href="mailto:contact@wephco.com" className="text-primary hover:underline block mt-0.5">
+                    <a href="mailto:contact@wephco.com" className="text-primary hover:underline block mt-0.5 py-1.5">
                       contact@wephco.com
                     </a>
                   </div>

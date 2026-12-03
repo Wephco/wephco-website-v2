@@ -89,7 +89,7 @@ const FeaturedProperties = ({ numberOfProperties = 3, viewMore = true, ...rest }
         </div>
         
         {viewMore && (
-          <Link href='/properties' className="group flex items-center gap-3 text-primary font-bold tracking-widest text-sm uppercase transition-all duration-300">
+          <Link href='/properties' className="group flex items-center gap-3 min-h-11 text-primary font-bold tracking-widest text-sm uppercase transition-all duration-300">
             View All Properties
             <BiArrowToRight className="group-hover:translate-x-2 transition-transform text-xl" />
           </Link>

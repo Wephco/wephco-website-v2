@@ -155,12 +155,13 @@ export default function PropertyListingsPage() {
             <div className="flex items-center gap-4">
               <button
                 onClick={clearFilters}
-                className="text-xs text-primary hover:underline uppercase font-bold cursor-pointer">
+                className="text-xs text-primary hover:underline uppercase font-bold cursor-pointer py-2 px-1">
                 Reset
               </button>
               <button
                 onClick={() => setSidebarOpen(false)}
-                className="md:hidden text-slate-400 hover:text-white">
+                aria-label="Close filters"
+                className="md:hidden p-2 -m-2 text-slate-400 hover:text-white">
                 <BiX className="text-2xl" />
               </button>
             </div>
@@ -204,7 +205,7 @@ export default function PropertyListingsPage() {
                     key={type}
                     type="button"
                     onClick={() => setSelectedTypeFilter(type)}
-                    className={`py-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                    className={`py-2.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
                       selectedTypeFilter === type
                         ? 'bg-primary text-background-dark border-primary'
                         : 'bg-white/5 text-slate-300 border-primary/15 hover:border-primary/40'
@@ -227,7 +228,7 @@ export default function PropertyListingsPage() {
                     key={bed}
                     type="button"
                     onClick={() => setSelectedBedroomFilter(bed)}
-                    className={`py-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                    className={`py-2.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
                       selectedBedroomFilter === bed
                         ? 'bg-primary text-background-dark border-primary'
                         : 'bg-white/5 text-slate-300 border-primary/15 hover:border-primary/40'

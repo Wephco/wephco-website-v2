@@ -44,7 +44,7 @@ export default function PressPage() {
                 href={article.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary hover:text-white font-bold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5 mt-auto group-hover:translate-x-1 duration-300 w-fit">
+                className="text-primary hover:text-white font-bold text-xs uppercase tracking-wider transition-colors flex items-center gap-1 py-2.5 mt-auto group-hover:translate-x-1 duration-300 w-fit">
                 Read More <BiRightArrowAlt className="text-lg" />
               </Link>
             </div>

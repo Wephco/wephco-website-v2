@@ -1,12 +1,19 @@
-import type { Metadata } from 'next';
-import { Outfit } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Manrope, Outfit } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 
+// Variable fonts, self-hosted by Next.js. This replaces a render-blocking Google Fonts
+// @import in globals.css that downloaded four families (two of them unused).
 const outfit = Outfit({
-  variable: '--font-outfit',
+  variable: '--font-outfit-loaded',
   subsets: ['latin'],
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+  display: 'swap',
+});
+
+const manrope = Manrope({
+  variable: '--font-manrope-loaded',
+  subsets: ['latin'],
   display: 'swap',
 });
 
@@ -15,13 +22,20 @@ export const metadata: Metadata = {
   description: 'Your Gateway to Prime Global Real Estate',
 };
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  // Colours the browser toolbar on phones to match the site
+  themeColor: '#011a11',
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${outfit.variable} ${manrope.variable}`}>
       <head>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=AW-18517341176"
@@ -36,7 +50,7 @@ export default function RootLayout({
           `}
         </Script>
       </head>
-      <body className={`${outfit.variable} antialiased`}>{children}</body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

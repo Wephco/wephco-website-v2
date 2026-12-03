@@ -293,7 +293,7 @@ export default function MagazineSubscriptionPage() {
                       <button
                         type="button"
                         onClick={() => setLanguage('English')}
-                        className={`flex-1 py-2 px-3 rounded font-bold text-xs transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer ${
+                        className={`flex-1 py-3 px-3 rounded font-bold text-xs transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer ${
                           language === 'English'
                             ? 'bg-primary text-background-dark shadow-md'
                             : 'text-slate-400 hover:text-white'
@@ -304,7 +304,7 @@ export default function MagazineSubscriptionPage() {
                       <button
                         type="button"
                         onClick={() => setLanguage('French')}
-                        className={`flex-1 py-2 px-3 rounded font-bold text-xs transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer ${
+                        className={`flex-1 py-3 px-3 rounded font-bold text-xs transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer ${
                           language === 'French'
                             ? 'bg-primary text-background-dark shadow-md'
                             : 'text-slate-400 hover:text-white'

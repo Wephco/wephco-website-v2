@@ -294,8 +294,9 @@ const RegisterPage = () => {
                   minLength={6}
                 />
                 <button
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary transition-colors cursor-pointer"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary transition-colors cursor-pointer p-3"
                   type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword(!showPassword)}>
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>

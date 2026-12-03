@@ -269,7 +269,7 @@ const LoginPage = () => {
                 <button
                   type="button"
                   onClick={() => setShowForgotModal(true)}
-                  className="text-primary text-[10px] uppercase font-bold hover:underline transition-all cursor-pointer">
+                  className="text-primary text-xs uppercase font-bold hover:underline transition-all cursor-pointer py-2 -my-2 pl-3">
                   Forgot?
                 </button>
               </div>
@@ -288,8 +288,9 @@ const LoginPage = () => {
                   minLength={6}
                 />
                 <button
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary transition-colors cursor-pointer"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary transition-colors cursor-pointer p-3"
                   type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword(!showPassword)}>
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -318,16 +319,16 @@ const LoginPage = () => {
         </div>
 
         {/* Branding Footer */}
-        <div className="mt-12 flex flex-wrap justify-center gap-6 text-slate-500 text-[9px] uppercase tracking-[0.2em] font-bold">
+        <div className="mt-12 flex flex-wrap justify-center gap-x-6 gap-y-1 text-slate-500 text-[10px] uppercase tracking-[0.2em] font-bold">
           <Link
-            className="hover:text-primary transition-colors"
+            className="hover:text-primary transition-colors py-2"
             href="/privacy-policy">
             Privacy Policy
           </Link>
-          <Link className="hover:text-primary transition-colors" href="#">
+          <Link className="hover:text-primary transition-colors py-2" href="/terms-of-service">
             Terms of Service
           </Link>
-          <Link className="hover:text-primary transition-colors" href="#">
+          <Link className="hover:text-primary transition-colors py-2" href="/contact-us">
             Support
           </Link>
         </div>

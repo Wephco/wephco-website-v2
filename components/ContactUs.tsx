@@ -82,7 +82,7 @@ const ContactUs = () => {
                 <a
                   href='https://wa.me/2349161246300'
                   target='_blank'
-                  className='text-sm font-medium text-white hover:text-primary transition-colors'
+                  className='inline-block py-2 text-sm font-medium text-white hover:text-primary transition-colors'
                 >
                   Chat With Us Now
                 </a>
@@ -95,7 +95,7 @@ const ContactUs = () => {
               </div>
               <div>
                 <p className='text-xs font-bold tracking-wider uppercase text-slate-400'>Phone Inquiry</p>
-                <a href='tel:+2349161246300' className='text-sm font-medium text-white hover:text-primary transition-colors'>
+                <a href='tel:+2349161246300' className='inline-block py-2 text-sm font-medium text-white hover:text-primary transition-colors'>
                   +234 916 124 6300
                 </a>
               </div>
@@ -109,7 +109,7 @@ const ContactUs = () => {
                 <p className='text-xs font-bold tracking-wider uppercase text-slate-400'>Secure Email</p>
                 <a
                   href='mailto:contact@wephco.com'
-                  className='text-sm font-medium text-white hover:text-primary transition-colors'
+                  className='inline-block py-2 text-sm font-medium text-white hover:text-primary transition-colors'
                 >
                   contact@wephco.com
                 </a>

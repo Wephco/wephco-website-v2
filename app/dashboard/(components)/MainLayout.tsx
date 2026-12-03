@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { dashboardMenu } from '@/lib/constants';
 import { Tooltip } from '@/components/Tooltip';
-import { ChevronLeft, ChevronRight, Settings } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Menu, Settings } from 'lucide-react';
 import { NotificationBell } from './NotificationBell';
 import { SignOutButton } from '@/components/SignOutButton';
 // import { useAuth } from '@/context/AuthContext';
@@ -19,22 +19,61 @@ import { useSessionUser } from '@/hooks/useSessionUser';
 const MainLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
+  // On phones the sidebar is a drawer that slides over the page
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(true);
   // const router = useRouter();
   const { user, loading } = useSessionUser();
 
   const toggleSidebar = () => setIsCollapsed(!isCollapsed);
 
+  // The icon-only collapsed sidebar only makes sense on larger screens
+  const compact = isCollapsed && isDesktop;
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 768px)');
+    const update = () => setIsDesktop(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  // Close the drawer after navigating, and with the Escape key
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
   return (
     <PrivateRoute>
-      <div className="flex h-screen bg-[#f8f9fa] text-slate-800 font-sans">
-        {/* Sidebar */}
+      <div className="flex h-dvh bg-[#f8f9fa] text-slate-800 font-sans">
+        {/* Dimmed backdrop behind the drawer (phones only) */}
+        {mobileOpen && (
+          <div
+            className="fixed inset-0 z-30 bg-black/40 md:hidden"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Sidebar: a slide-over drawer on phones, a fixed column from md up */}
         <aside
-          className={`flex flex-col bg-[#fdfcfb] border-r border-gray-100 transition-all duration-300 ${
-            isCollapsed ? 'w-20' : 'w-72'
-          }`}>
+          id="dashboard-sidebar"
+          aria-label="Dashboard navigation"
+          className={`fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] flex flex-col bg-[#fdfcfb] border-r border-gray-100 transition-all duration-300 md:static md:z-auto md:max-w-none ${
+            mobileOpen ? 'translate-x-0' : '-translate-x-full'
+          } md:translate-x-0 ${isCollapsed ? 'md:w-20' : 'md:w-72'}`}>
           {/* Logo Area */}
           <div className="p-3 flex items-center justify-center">
-            {isCollapsed ? (
+            {compact ? (
               <div className="flex items-center justify-center">
                 <Image src={logo} alt="Logo" width={50} height={50} />
               </div>
@@ -71,8 +110,8 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                           isActive
                             ? 'bg-[#fef9e8] text-[#cfb53b] font-medium'
                             : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
-                        } ${isCollapsed ? 'justify-center' : ''}`}>
-                        {isCollapsed ? (
+                        } ${compact ? 'justify-center' : ''}`}>
+                        {compact ? (
                           <Tooltip text={item.label} position="right">
                             <item.icon className="text-xl" />
                           </Tooltip>
@@ -94,13 +133,22 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
         </aside>
 
         {/* Main Content Area */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
           {/* Header */}
-          <header className="bg-[#f8f9fa] py-4 px-8 flex justify-between items-center z-10">
+          <header className="bg-[#f8f9fa] py-3 px-4 md:py-4 md:px-8 flex justify-between items-center z-10">
             <div className="flex items-center gap-4 flex-1">
               <button
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open navigation menu"
+                aria-expanded={mobileOpen}
+                aria-controls="dashboard-sidebar"
+                className="md:hidden p-2.5 -ml-2 rounded-full hover:bg-gray-200 transition-colors text-gray-600">
+                <Menu size={22} />
+              </button>
+              <button
                 onClick={toggleSidebar}
-                className="p-2 rounded-full hover:bg-gray-200 transition-colors text-gray-500">
+                aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                className="hidden md:block p-2 rounded-full hover:bg-gray-200 transition-colors text-gray-500">
                 {isCollapsed ? (
                   <ChevronRight size={20} />
                 ) : (
@@ -110,8 +158,8 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
             </div>
 
             {/* Header Right */}
-            <div className="flex items-center gap-6">
-              <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 md:gap-6">
+              <div className="flex items-center gap-2 md:gap-3">
                 <NotificationBell />
                 <Link
                   href={'/dashboard/settings'}
@@ -120,7 +168,7 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                 </Link>
               </div>
 
-              <div className="h-8 w-px bg-gray-200"></div>
+              <div className="hidden md:block h-8 w-px bg-gray-200"></div>
 
               <div className="flex items-center gap-3 cursor-pointer">
                 <div className="text-right hidden md:block">
@@ -146,13 +194,13 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                 </div>
               </div>
 
-              <div className="h-8 w-px bg-gray-200"></div>
+              <div className="hidden md:block h-8 w-px bg-gray-200"></div>
               <SignOutButton />
             </div>
           </header>
 
           {/* Page Content */}
-          <main className="flex-1 overflow-y-auto p-8 pt-4">{children}</main>
+          <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 pt-2 md:pt-4">{children}</main>
         </div>
       </div>
     </PrivateRoute>

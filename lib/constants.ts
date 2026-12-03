@@ -237,7 +237,7 @@ export const wephcoServices = {
             description: 'We connect investors with prime commercial spaces — office complexes, retail hubs, hotels, and mixed-use developments — positioned in growth-driven cities across Nigeria and Africa.'
         },
         {
-            title: 'Land Acquisition & Development Advisory',
+            title: 'Land Acquisition & Advisory',
             description: 'For clients interested in land banking, estate development, or agricultural opportunities, we provide structured guidance on acquisition, regulatory compliance, and future appreciation potential.'
         },
         {
@@ -248,10 +248,6 @@ export const wephcoServices = {
             title: 'Wephco Signature Living',
             description: 'Through our design and renovation division, we transform properties into modern, market-ready assets. From upscale interiors to structural enhancements, we maximize property value and appeal.'
         },
-        {
-            title: 'Escrow Verification',
-            description: 'We provide escrow verification services to ensure secure and transparent property transactions.'
-        }
     ],
     consultation: [
         {
@@ -269,10 +265,6 @@ export const wephcoServices = {
         {
             title: 'Legacy & Wealth Structuring',
             description: 'Beyond acquisitions, we help investors structure real estate holdings in alignment with long-term goals — securing family security, estate planning, and generational influence'
-        },
-        {
-            title: 'Investment Advisory',
-            description: 'Our tailored advisory helps clients identify high-yield local projects, from affordable housing schemes to luxury estates. We align opportunities with your risk appetite, portfolio goals, and generational wealth strategy.'
         },
     ],
     outro: 'Wephco’s local property services bridge ambition with opportunity — providing Nigerian and African investors with a trusted pathway to secure wealth, luxury, and legacy at home.'
