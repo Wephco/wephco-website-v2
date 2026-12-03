@@ -39,7 +39,7 @@ export const BookingConfirmationEmail = ({
   consultantRole = 'Founder, WEPHCO',
   notes = 'Please have your current investment portfolio and target location preferences ready for discussion.',
   companyName = 'WEPHCO',
-  supportEmail = 'support@wephco.com',
+  supportEmail = 'contact@wephco.com',
   companyWebsite = 'https://wephco.com',
   logoUrl,
 }: BookingConfirmationEmailProps) => {

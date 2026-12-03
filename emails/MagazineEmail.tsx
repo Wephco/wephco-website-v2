@@ -75,7 +75,7 @@ export const MagazineEmail = ({
   ],
   readOnlineUrl,
   companyName = 'WEPHCO',
-  supportEmail = 'support@wephco.com',
+  supportEmail = 'contact@wephco.com',
   companyWebsite = 'https://wephco.com',
 }: MagazineEmailProps) => {
   const currentYear = new Date().getFullYear();

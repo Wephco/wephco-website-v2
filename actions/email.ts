@@ -4,6 +4,7 @@ import React from 'react';
 import { Resend } from 'resend';
 import { BookingConfirmationEmailProps } from '@/emails/BookingConfirmationEmail';
 import { WaitlistConfirmationEmail, WaitlistConfirmationEmailProps } from '@/emails/WaitlistConfirmationEmail';
+import { AffiliateApplicationEmail, AffiliateApplicationEmailProps } from '@/emails/AffiliateApplicationEmail';
 import { EMAIL_TEMPLATE_IDS } from '@/lib/constants';
 
 const resendApiKey = process.env.RESEND_API_KEY || process.env.RESEND_DEV_API_KEY;
@@ -21,7 +22,7 @@ const getResend = (): Resend => {
 };
 
 // Default sender email (Use onboard@resend.dev during testing or custom domain when verified)
-const DEFAULT_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'WEPHCO <support@wephco.com>';
+const DEFAULT_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'WEPHCO <contact@wephco.com>';
 
 export interface SendBookingEmailParams {
   toEmail: string;
@@ -33,6 +34,13 @@ export interface SendBookingEmailParams {
 export interface SendWaitlistEmailParams {
   toEmail: string;
   props: WaitlistConfirmationEmailProps;
+  subject?: string;
+  fromEmail?: string;
+}
+
+export interface SendAffiliateApplicationEmailParams {
+  toEmail: string;
+  props: AffiliateApplicationEmailProps;
   subject?: string;
   fromEmail?: string;
 }
@@ -79,6 +87,7 @@ export async function sendBookingConfirmationEmail({
     console.log('Sending Email...');
 
     const { data, error } = await getResend().emails.send({
+      from: DEFAULT_FROM_EMAIL,
       to: toEmail,
       template: {
         id: '997873ab-0faf-4d49-b2c2-a3532434a668',
@@ -139,6 +148,23 @@ export async function sendWaitlistEmail({
 }
 
 /**
+ * Server Action to send the acknowledgement email for a partner (affiliate) application.
+ */
+export async function sendAffiliateApplicationEmail({
+  toEmail,
+  props,
+  subject,
+  fromEmail,
+}: SendAffiliateApplicationEmailParams): Promise<SendEmailResult> {
+  return sendEmail({
+    to: toEmail,
+    subject: subject || 'We have received your WEPHCO partner application',
+    react: React.createElement(AffiliateApplicationEmail, props),
+    from: fromEmail,
+  });
+}
+
+/**
  * Server action to send email after a user uploads a property
  */
 export async function sendPropertyUploadEmail({
@@ -164,6 +190,7 @@ export async function sendPropertyUploadEmail({
     console.log('Sending Property Upload Email...');
 
     const { data, error } = await getResend().emails.send({
+      from: DEFAULT_FROM_EMAIL,
       to: toEmail,
       template: {
         id: EMAIL_TEMPLATE_IDS.PROPERTY_UPLOAD,
@@ -205,7 +232,7 @@ export async function sendPropertyInquiryEmail({
   username,
   agentName = 'Wephco',
   agentPhone = '+234 800 WEPHCO',
-  agentEmail = 'support@wephco.com',
+  agentEmail = 'contact@wephco.com',
   property,
   propertyLink,
 }: SendPropertyInquiryEmailParams): Promise<SendEmailResult> {
@@ -228,6 +255,7 @@ export async function sendPropertyInquiryEmail({
     console.log('Sending Property Inquiry Email...');
 
     const { data, error } = await getResend().emails.send({
+      from: DEFAULT_FROM_EMAIL,
       to: toEmail,
       template: {
         id: EMAIL_TEMPLATE_IDS.PROPERTY_INQUIRY,

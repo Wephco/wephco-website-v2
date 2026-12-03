@@ -1,10 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { numberOnlyProps, toPhoneNumber } from '@/lib/numericInput';
-import { submitAffiliateApplication } from '@/actions/affiliates';
-import { getFriendlyErrorMessage } from '@/lib/errorMessages';
-import { toast } from 'react-toastify';
+import React from 'react';
+import PartnerApplicationForm from './(components)/PartnerApplicationForm';
 import {
   BiTrendingUp,
   BiGlobe,
@@ -16,64 +13,6 @@ import {
 } from 'react-icons/bi';
 
 export default function AffiliatesPage() {
-  const [name, setName] = useState('');
-  const [experience, setExperience] = useState('');
-  const [brokerage, setBrokerage] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [message, setMessage] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleSubmit = async (e: React.SubmitEvent) => {
-    e.preventDefault();
-    if (!name || !experience || !brokerage) {
-      toast.warning('Please fill in all required fields');
-      return;
-    }
-
-    try {
-      setSubmitting(true);
-
-      const res = await submitAffiliateApplication({
-        name,
-        experience,
-        currentBrokerage: brokerage,
-        phone,
-        email,
-        message,
-      });
-
-      if (!res.success) {
-        toast.error(
-          res.error || 'We couldn’t submit your application. Please try again.'
-        );
-        return;
-      }
-
-      toast.success(
-        'Your application has been submitted successfully! We will review it within 48 hours.'
-      );
-
-      // Reset form
-      setName('');
-      setExperience('');
-      setBrokerage('');
-      setMessage('');
-      setPhone('');
-      setEmail('');
-    } catch (error) {
-      console.error('Error submitting application: ', error);
-      toast.error(
-        getFriendlyErrorMessage(
-          error,
-          'We couldn’t submit your application. Please check your connection and try again.'
-        )
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   const scrollToApply = () => {
     const formSection = document.getElementById('apply-form');
     formSection?.scrollIntoView({ behavior: 'smooth' });
@@ -272,104 +211,7 @@ export default function AffiliatesPage() {
           </div>
 
           <div className="lg:w-1/2 w-full">
-            <form
-              onSubmit={handleSubmit}
-              className="bg-neutral-dark/30 border border-primary/15 p-8 md:p-10 rounded-2xl shadow-2xl backdrop-blur-md">
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-primary/80">
-                      Full Name *
-                    </label>
-                    <input
-                      required
-                      type="text"
-                      placeholder="John Doe"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="w-full bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-slate-100 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-slate-600 text-sm"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-primary/80">
-                      Experience (Years) *
-                    </label>
-                    <input
-                      required
-                      type="number"
-                      {...numberOnlyProps()}
-                      placeholder="e.g. 5"
-                      value={experience}
-                      onChange={(e) => setExperience(e.target.value)}
-                      className="w-full bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-slate-100 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-slate-600 text-sm"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-primary/80">
-                      Email *
-                    </label>
-                    <input
-                      required
-                      type="email"
-                      placeholder="john@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-slate-100 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-slate-600 text-sm"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-primary/80">
-                      Phone Number *
-                    </label>
-                    <input
-                      required
-                      type="tel"
-                      placeholder="e.g. 080123456789"
-                      value={phone}
-                      onChange={(e) => setPhone(toPhoneNumber(e.target.value))}
-                      className="w-full bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-slate-100 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-slate-600 text-sm"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-widest text-primary/80">
-                    Current Brokerage *
-                  </label>
-                  <input
-                    required
-                    type="text"
-                    placeholder="Agency Name"
-                    value={brokerage}
-                    onChange={(e) => setBrokerage(e.target.value)}
-                    className="w-full bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-slate-100 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-slate-600 text-sm"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-widest text-primary/80">
-                    Personal Message
-                  </label>
-                  <textarea
-                    placeholder="Tell us about your portfolio..."
-                    rows={4}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    className="w-full bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-slate-100 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-slate-600 text-sm resize-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full bg-primary hover:bg-primary/95 text-background-dark font-black py-4 rounded-lg transition-all shadow-lg hover:shadow-primary/30 uppercase tracking-widest text-xs cursor-pointer disabled:opacity-50">
-                  {submitting ? 'Submitting...' : 'Submit'}
-                </button>
-              </div>
-            </form>
+            <PartnerApplicationForm />
           </div>
         </div>
       </section>

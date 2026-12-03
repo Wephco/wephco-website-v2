@@ -126,7 +126,7 @@ export const sendMagazineEmail = async ({
       ? ['Attached to this email:', ...documents.map((doc) => `- ${doc.title} (${doc.filename})`), '']
       : []),
     ...(templateProps.readOnlineUrl ? [`Read online: ${templateProps.readOnlineUrl}`, ''] : []),
-    `If the attachments are missing, reply to this email or write to ${templateProps.supportEmail || 'support@wephco.com'}.`,
+    `If the attachments are missing, reply to this email or write to ${templateProps.supportEmail || 'contact@wephco.com'}.`,
   ].join('\n');
 
   return sendEmail({

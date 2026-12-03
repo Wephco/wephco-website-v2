@@ -90,7 +90,7 @@ const SettingsForm = ({
     maintenanceMode: initialGlobalSettings?.maintenanceMode || false,
     allowRegistration: initialGlobalSettings?.allowRegistration || true,
     globalCommission: globalCommission || 5,
-    contactEmail: initialGlobalSettings?.contactEmail || 'support@wephco.com',
+    contactEmail: initialGlobalSettings?.contactEmail || 'contact@wephco.com',
   });
 
   const handleProfileUpdate = async (e: React.SubmitEvent) => {

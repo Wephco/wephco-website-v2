@@ -203,7 +203,7 @@ export default function PropertyDetailsPage() {
           toEmail: email,
           username: name,
           agentName: property?.agent?.name || 'Wephco Advisory Team',
-          agentEmail: property?.agent?.email || 'support@wephco.com',
+          agentEmail: property?.agent?.email || 'contact@wephco.com',
           agentPhone: property?.agent?.phone || '+234 800 WEPHCO',
           property: property?.title || 'Property',
           propertyLink: typeof window !== 'undefined' ? window.location.href : '',

@@ -71,7 +71,7 @@ export async function getGlobalSettings() {
         allowRegistration: true,
         defaultCommission: 5,
         currency: 'NGN',
-        contactEmail: 'support@wephco.com',
+        contactEmail: 'contact@wephco.com',
       };
     }
     return serializeDoc(settingsDoc.data()!);

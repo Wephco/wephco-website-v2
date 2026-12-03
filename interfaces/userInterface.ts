@@ -117,6 +117,33 @@ export interface IAffiliate {
   email: string;
   location: string;
   createdAt?: Date;
+  // Submitted through the multi-step form on /affiliates. Applications saved
+  // before that form existed have only the fields above, plus phone,
+  // currentBrokerage, a numeric experience and a message.
+  category?: string;
+  categoryLabel?: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  country?: string;
+  city?: string;
+  company?: string;
+  currentBrokerage?: string;
+  position?: string;
+  experience?: string | number;
+  licenseDetails?: string;
+  operatingAreas?: string;
+  propertyCategories?: string;
+  clientNetworkSize?: string;
+  primaryMarket?: string;
+  services?: string[];
+  motivation?: string;
+  message?: string;
+  profileUrl?: string;
+  heardAbout?: string;
+  consentProcessing?: boolean;
+  consentAccuracy?: boolean;
+  verified?: boolean;
 }
 
 export interface ISupportTicket {
