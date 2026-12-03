@@ -1,9 +1,11 @@
 'use client';
 
 import { ComponentPropsWithoutRef, useState, useCallback, useRef } from 'react';
+import { toPhoneNumber } from '@/lib/numericInput';
 // import { Autocomplete, useJsApiLoader } from '@react-google-maps/api'
 import { createEnquiry } from '@/actions/sellEnquiry';
 import { toast } from 'react-toastify';
+import { getFriendlyErrorMessage as getErrorMessage } from '@/lib/errorMessages';
 import { ISellEnquiry } from '@/interfaces/propertyInterface';
 
 type InterestFormData = {
@@ -36,7 +38,9 @@ const InterestForm = ({ ...rest }: INewInterest) => {
 
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-      const { name, value } = e.target;
+      const { name, type } = e.target;
+    // Phone fields only accept digits (and a leading +)
+    const value = type === 'tel' ? toPhoneNumber(e.target.value) : e.target.value;
       setFormData((prev) => ({
         ...prev,
         [name]: value,
@@ -87,15 +91,24 @@ const InterestForm = ({ ...rest }: INewInterest) => {
     try {
       const response = await createEnquiry(propertyData);
 
-      if (response) {
-        toast.success(
-          'Form submitted successfully! We will contact you shortly'
+      if (!response.success) {
+        toast.error(
+          response.error ||
+            'We couldn’t submit your request. Please try again.'
         );
+        return;
       }
+
+      toast.success('Thank you! Our team will contact you shortly.');
       setStep((prev) => prev + 1);
     } catch (error) {
       console.error('Error submitting form:', error);
-      alert('Error submitting form. Please try again.');
+      toast.error(
+        getErrorMessage(
+          error,
+          'We couldn’t submit your request. Please check your connection and try again.'
+        )
+      );
     } finally {
       setLoading(false);
     }

@@ -81,7 +81,8 @@ export function CreateCategoryDialog({ children }: CreateCategoryDialogProps) {
       setFormData({ name: "", description: "", color: "#3B82F6" })
       setErrors({})
     } catch (error) {
-      setToast({ message: "Failed to create category", type: "error" })
+      console.error("Failed to create category:", error)
+      setToast({ message: "We couldn’t create the category. Please try again.", type: "error" })
       setTimeout(() => setToast(null), 3000)
     } finally {
       setIsLoading(false)

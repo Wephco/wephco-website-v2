@@ -1,5 +1,6 @@
 'use server';
 
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import { db } from '@/firebase/firebaseConfig';
 import { IUserInfo, IBankInfo } from '@/interfaces/userInterface';
 import admin from 'firebase-admin';
@@ -34,7 +35,7 @@ export async function updateProfile(userId: string, data: Partial<IUserInfo>) {
     return { success: true, message: 'Profile updated successfully' };
   } catch (error: any) {
     console.error('Update profile error:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: getFriendlyErrorMessage(error, 'We couldn’t save your settings. Please try again.') };
   }
 }
 
@@ -53,7 +54,7 @@ export async function updateBankInfo(userId: string, bankInfo: IBankInfo) {
     return { success: true, message: 'Bank information updated successfully' };
   } catch (error: any) {
     console.error('Update bank info error:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: getFriendlyErrorMessage(error, 'We couldn’t save your settings. Please try again.') };
   }
 }
 
@@ -89,6 +90,6 @@ export async function updateGlobalSettings(data: any) {
     return { success: true, message: 'Settings updated successfully' };
   } catch (error: any) {
     console.error('Update global settings error:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: getFriendlyErrorMessage(error, 'We couldn’t save your settings. Please try again.') };
   }
 }

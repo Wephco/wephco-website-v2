@@ -1,5 +1,6 @@
 'use server';
 
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import {
   createDocument,
   getDocument,
@@ -63,7 +64,7 @@ export async function joinWaitlist(entry: IWaitlistEntry) {
     return { success: true, docId, referenceId };
   } catch (error: any) {
     console.error('Error joining waitlist:', error);
-    return { success: false, error: error.message || 'Failed to join waitlist.' };
+    return { success: false, error: getFriendlyErrorMessage(error, 'We couldn’t add you to the waitlist. Please try again.') };
   }
 }
 
@@ -96,7 +97,7 @@ export async function updateProjectWaitlistConfig(
     return { success: true };
   } catch (error: any) {
     console.error('Error updating project waitlist config:', error);
-    return { success: false, error: error.message || 'Failed to update configuration.' };
+    return { success: false, error: getFriendlyErrorMessage(error, 'We couldn’t save the waitlist settings. Please try again.') };
   }
 }
 
@@ -128,7 +129,7 @@ export async function updateWaitlistSubmissionStatus(docId: string, status: stri
     return { success: true };
   } catch (error: any) {
     console.error('Error updating waitlist status:', error);
-    return { success: false, error: error.message || 'Failed to update status.' };
+    return { success: false, error: getFriendlyErrorMessage(error, 'We couldn’t update the status. Please try again.') };
   }
 }
 
@@ -138,6 +139,6 @@ export async function deleteWaitlistSubmission(docId: string) {
     return { success: true };
   } catch (error: any) {
     console.error('Error deleting waitlist submission:', error);
-    return { success: false, error: error.message || 'Failed to delete submission.' };
+    return { success: false, error: getFriendlyErrorMessage(error, 'We couldn’t delete the submission. Please try again.') };
   }
 }

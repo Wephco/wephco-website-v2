@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { numberOnlyProps } from '@/lib/numericInput';
 import { useRouter } from 'next/navigation';
 import {
   setGlobalCommissionRate,
@@ -146,6 +147,7 @@ export default function CommissionControls({
               <div className="relative flex-1">
                 <Input
                   type="number"
+                  {...numberOnlyProps({ decimal: true })}
                   step="0.1"
                   min="0"
                   max="100"
@@ -212,6 +214,7 @@ export default function CommissionControls({
                     <Label>Amount ($)</Label>
                     <Input
                       type="number"
+                      {...numberOnlyProps({ decimal: true })}
                       step="0.01"
                       value={logAmount}
                       onChange={(e) => setLogAmount(e.target.value)}
@@ -279,6 +282,7 @@ export default function CommissionControls({
                         <div className="flex items-center gap-2">
                           <Input
                             type="number"
+                            {...numberOnlyProps({ decimal: true })}
                             step="0.1"
                             value={agentRate}
                             onChange={(e) => setAgentRate(e.target.value)}

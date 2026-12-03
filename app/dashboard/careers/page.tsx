@@ -824,7 +824,14 @@ export default function DashboardCareersPage() {
                             {app.yearsOfExperience && (
                               <span className="text-black">
                                 Experience:{' '}
-                                <strong>{app.yearsOfExperience}</strong>
+                                <strong>
+                                  {app.yearsOfExperience}
+                                  {/^\d+$/.test(app.yearsOfExperience)
+                                    ? Number(app.yearsOfExperience) === 1
+                                      ? ' year'
+                                      : ' years'
+                                    : ''}
+                                </strong>
                               </span>
                             )}
                             {app.createdAt && (

@@ -8,6 +8,8 @@ export interface IPropertyUnit {
   bedroom: string | number;
   bathroom: string | number;
   square_foot: string | number;
+  /** Price of this unit type, in the property's currency. Missing on older properties. */
+  price?: string | number;
 }
 
 export type PropertyType = 'Residential' | 'Commercial';

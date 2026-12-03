@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Modal } from './Modal';
+import { toPhoneNumber } from '@/lib/numericInput';
 import { IPropertyEnquiry } from '@/interfaces/propertyInterface';
 import { createPropertyEnquiryRequest } from '@/actions/propertyEnquiry';
 import { sendPropertyInquiryEmail } from '@/actions/email';
@@ -104,7 +105,7 @@ const PropertyEnquiryForm = ({
                 type="tel"
                 id="phone"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => setPhone(toPhoneNumber(e.target.value))}
                 required
                 className="border rounded-md p-2 text-slate-800"
               />

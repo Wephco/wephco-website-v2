@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { toPhoneNumber } from '@/lib/numericInput';
 import { User, Mail, MapPin, BookOpen, ArrowRight, IdCard, Globe, Phone, Building2, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
 import { Loader } from '@/components/Loader';
 import { toast } from 'react-toastify';
 import { createMagazineSubscription } from '@/actions/magazine';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import { WEPHCO_MEMBERSHIP_TIERS, IMembershipTier } from '@/lib/constants';
 import { FlutterwaveButton } from '@/components/flutterwave/FlutterwaveButton';
 import Image from 'next/image';
@@ -13,6 +15,12 @@ import wimaoPreview from '@/images/wimao-october-2026.jpeg';
 
 // Exclude free tier ('insight') from magazine membership checkout
 const PAID_MEMBERSHIP_TIERS = WEPHCO_MEMBERSHIP_TIERS.filter((tier) => tier.id !== 'insight');
+
+/** Whole-number percentage saved against the original price (0 if no discount). */
+const getDiscountPercent = (tier: IMembershipTier): number =>
+  tier.originalPriceAmount && tier.originalPriceAmount > tier.priceAmount
+    ? Math.round((1 - tier.priceAmount / tier.originalPriceAmount) * 100)
+    : 0;
 
 export default function MagazineSubscriptionPage() {
   const [loading, setLoading] = useState(false);
@@ -48,7 +56,9 @@ export default function MagazineSubscriptionPage() {
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
+    const { name, type } = e.target;
+    // Phone fields only accept digits (and a leading +)
+    const value = type === 'tel' ? toPhoneNumber(e.target.value) : e.target.value;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -90,7 +100,13 @@ export default function MagazineSubscriptionPage() {
       // Starts the payment (see the effect above)
       setPayment({ txRef: subscription.txRef });
     } catch (error) {
-      toast.error((error as Error).message || 'Something went wrong. Please try again.');
+      console.error('Magazine subscription error:', error);
+      toast.error(
+        getFriendlyErrorMessage(
+          error,
+          'We couldn’t start your subscription right now. Please try again shortly.'
+        )
+      );
     } finally {
       setLoading(false);
     }
@@ -168,8 +184,24 @@ export default function MagazineSubscriptionPage() {
                             </h4>
                           </div>
 
-                          <div className="text-right">
-                            <span className="text-2xl font-black text-primary">{tier.price}</span>
+                          <div className="text-right shrink-0">
+                            {tier.originalPrice && (
+                              <div className="flex items-center justify-end gap-2 mb-0.5">
+                                {getDiscountPercent(tier) > 0 && (
+                                  <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full tracking-wider">
+                                    Save {getDiscountPercent(tier)}%
+                                  </span>
+                                )}
+                                <span className="text-sm text-slate-500 line-through">
+                                  <span className="sr-only">Original price </span>
+                                  {tier.originalPrice}
+                                </span>
+                              </div>
+                            )}
+                            <span className="text-2xl font-black text-primary">
+                              {tier.originalPrice && <span className="sr-only">Discounted price </span>}
+                              {tier.price}
+                            </span>
                             <span className="text-xs text-slate-400 block font-light">{tier.period}</span>
                           </div>
                         </div>
@@ -234,6 +266,12 @@ export default function MagazineSubscriptionPage() {
                   <span className="font-extrabold text-white text-sm">{selectedTier.name}</span>
                 </div>
                 <div className="text-right">
+                  {selectedTier.originalPrice && (
+                    <span className="text-xs text-slate-500 line-through block">
+                      <span className="sr-only">Original price </span>
+                      {selectedTier.originalPrice}
+                    </span>
+                  )}
                   <span className="font-black text-primary text-lg">{selectedTier.price}</span>
                   <span className="text-[10px] text-slate-400 block">{selectedTier.period}</span>
                 </div>

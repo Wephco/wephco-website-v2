@@ -1,11 +1,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { toPhoneNumber } from '@/lib/numericInput';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { doc, getDoc, collection, addDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/firebase/firebaseClient';
+import { createPropertyViewRequest } from '@/actions/propertyEnquiry';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import { formatCurrency } from '@/lib/utils';
 import { toast } from 'react-toastify';
 import { BiBed, BiBath, BiArea, BiMap, BiShareAlt } from 'react-icons/bi';
@@ -49,6 +52,7 @@ export default function PropertyDetailsPage() {
             bedroom: string;
             bathroom: string;
             square_foot: string;
+            price?: string;
           }[] = [];
 
           if (Array.isArray(data.units) && data.units.length > 0) {
@@ -56,6 +60,7 @@ export default function PropertyDetailsPage() {
               bedroom: String(u.bedroom ?? ''),
               bathroom: String(u.bathroom ?? ''),
               square_foot: String(u.square_foot ?? ''),
+              price: String(u.price ?? ''),
             }));
           } else {
             const rawBeds = String(
@@ -175,19 +180,22 @@ export default function PropertyDetailsPage() {
     try {
       setSubmitting(true);
 
-      // Save to 'propertyViewRequests' collection in Firestore
-      await addDoc(collection(db, 'propertyViewRequests'), {
+      const res = await createPropertyViewRequest({
         name,
         email,
         phone,
         propertyId: id,
         propertyName: property?.title || 'Unknown Property',
         preferredDate: date,
-        message:
-          message ||
-          `I am interested in scheduling a tour for ${property?.title}`,
-        createdAt: new Date(),
+        message,
       });
+
+      if (!res.success) {
+        toast.error(
+          res.error || 'We couldn’t submit your tour request. Please try again.'
+        );
+        return;
+      }
 
       // Trigger Resend email for indicating property interest
       try {
@@ -216,7 +224,12 @@ export default function PropertyDetailsPage() {
       setMessage('');
     } catch (error) {
       console.error('Error submitting enquiry: ', error);
-      toast.error('Failed to submit tour request');
+      toast.error(
+        getFriendlyErrorMessage(
+          error,
+          'We couldn’t submit your tour request. Please check your connection and try again.'
+        )
+      );
     } finally {
       setSubmitting(false);
     }
@@ -260,7 +273,7 @@ export default function PropertyDetailsPage() {
           </div>
           <div className="text-left md:text-right">
             <p className="text-xs font-bold text-primary uppercase tracking-widest mb-1">
-              Asking Price
+              Initial Price
             </p>
             <p className="text-3xl md:text-4xl font-black text-slate-100">
               {formatCurrency(property.price, property.currency)}
@@ -462,6 +475,20 @@ export default function PropertyDetailsPage() {
                             <span>•</span>
                             <span>{formattedSqft} Sq Ft</span>
                           </div>
+                          {Number(unit.price) > 0 && (
+                            <div
+                              className={`mt-2 text-sm font-bold ${
+                                isSelected
+                                  ? 'text-background-dark'
+                                  : 'text-primary'
+                              }`}
+                            >
+                              {formatCurrency(
+                                Number(unit.price),
+                                property.currency
+                              )}
+                            </div>
+                          )}
                         </button>
                       );
                     })}
@@ -527,7 +554,7 @@ export default function PropertyDetailsPage() {
                     type="tel"
                     placeholder="+234..."
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(toPhoneNumber(e.target.value))}
                     className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-xs text-white focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:opacity-30"
                   />
                 </div>

@@ -1,27 +1,47 @@
-import { ISellEnquiry } from "@/interfaces/propertyInterface"
-import axios from "axios"
+'use server';
 
-const API_URL = '/api/sell'
+import { ISellEnquiry } from '@/interfaces/propertyInterface';
+import { createDocument, db } from '@/firebase/firebaseConfig';
+import { serializeDoc } from '@/lib/utils';
 
+// Same collection the dashboard activity feed reads (actions/activities.ts)
+const COLLECTION_NAME = 'sell_enquiries';
 
-export const createEnquiry = async (enquiryData: Omit<ISellEnquiry, 'id' | 'createdAt'>): Promise<ISellEnquiry> => {
-    const response = await axios.post(API_URL, enquiryData)
+export const createEnquiry = async (
+  enquiryData: Omit<ISellEnquiry, 'id' | 'createdAt'>
+): Promise<{ success: boolean; id?: string; error?: string }> => {
+  const { name, email, phone, address, timeline } = enquiryData;
 
-    if (response.status !== 201) {
-        throw new Error('Failed to create Sell Enquiry')
-    }
+  if (!name?.trim() || !email?.trim() || !phone?.trim() || !address?.trim() || !timeline) {
+    return { success: false, error: 'Please fill in all the fields before submitting.' };
+  }
 
-    return response.data
-}
+  try {
+    const id = await createDocument(COLLECTION_NAME, {
+      name: name.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      address: address.trim(),
+      timeline,
+      status: false,
+      createdAt: new Date(),
+    });
 
+    return { success: true, id };
+  } catch (error) {
+    console.error('Error creating sell enquiry:', error);
+    return {
+      success: false,
+      error: 'We couldn’t submit your request right now. Please try again shortly.',
+    };
+  }
+};
 
 export const getAllEnquiries = async (): Promise<ISellEnquiry[]> => {
-    const response = await fetch(API_URL)
+  const snapshot = await db.collection(COLLECTION_NAME).orderBy('createdAt', 'desc').get();
 
-    if (!response.ok) {
-        throw new Error('Failed to get all enquiries')
-    }
-
-    const data = await response.json()
-    return data
-}
+  return snapshot.docs.map((doc) => ({
+    id: doc.id,
+    ...serializeDoc(doc.data()),
+  })) as unknown as ISellEnquiry[];
+};

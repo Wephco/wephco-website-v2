@@ -278,6 +278,16 @@ export const wephcoServices = {
     outro: 'Wephco’s local property services bridge ambition with opportunity — providing Nigerian and African investors with a trusted pathway to secure wealth, luxury, and legacy at home.'
 }
 
+/** Consultation time slots, in Abuja time (GMT+1). Used by the booking form and the server. */
+export const CONSULTATION_TIME_SLOT_OPTIONS = [
+    { value: '09:00 AM', label: '09:00 AM (Morning)' },
+    { value: '11:00 AM', label: '11:00 AM (Late Morning)' },
+    { value: '02:00 PM', label: '02:00 PM (Afternoon)' },
+    { value: '04:00 PM', label: '04:00 PM (Late Afternoon)' },
+] as const;
+
+export const CONSULTATION_TIME_SLOTS: readonly string[] = CONSULTATION_TIME_SLOT_OPTIONS.map((slot) => slot.value);
+
 export const consultationServices = [
     { label: 'Property Brokerage', features: ['International Property Brokerage', 'Local Property Brokerage', 'Luxury Apartments'] },
     { label: 'Property Management', features: ['Property Management', 'Home Coming Investment', 'Investment Access', 'Global Investment Circle'] },
@@ -315,6 +325,9 @@ export interface IMembershipTier {
   name: string;
   price: string;
   priceAmount: number;
+  /** Pre-discount price, shown crossed out. Leave unset when there is no discount. */
+  originalPrice?: string;
+  originalPriceAmount?: number;
   currency: string;
   period: string;
   targetAudience: string;
@@ -349,8 +362,10 @@ export const WEPHCO_MEMBERSHIP_TIERS: IMembershipTier[] = [
   {
     id: 'executive',
     name: 'WEPHCO EXECUTIVE',
-    price: '$49',
-    priceAmount: 49,
+    price: '$99',
+    priceAmount: 99,
+    originalPrice: '$499',
+    originalPriceAmount: 499,
     currency: 'USD',
     period: '/ year',
     targetAudience: 'Professionals, executives, established investors and diaspora investors.',
@@ -375,6 +390,8 @@ export const WEPHCO_MEMBERSHIP_TIERS: IMembershipTier[] = [
     name: 'WEPHCO INVESTOR CIRCLE',
     price: '$299',
     priceAmount: 299,
+    originalPrice: '$3,250',
+    originalPriceAmount: 3250,
     currency: 'USD',
     period: '/ year',
     targetAudience: 'Serious investors, entrepreneurs, senior executives and high-net-worth individuals.',
@@ -398,8 +415,10 @@ export const WEPHCO_MEMBERSHIP_TIERS: IMembershipTier[] = [
   {
     id: 'corporate-partner',
     name: 'WEPHCO CORPORATE & STRATEGIC PARTNER',
-    price: 'From $1,999',
-    priceAmount: 1999,
+    price: 'From $2,999',
+    priceAmount: 2999,
+    originalPrice: '$9,599',
+    originalPriceAmount: 9599,
     currency: 'USD',
     period: '/ year',
     targetAudience: 'Banks, oil & gas companies, insurance companies, investment firms, law firms, airlines, developers, multinational corporations and institutions.',

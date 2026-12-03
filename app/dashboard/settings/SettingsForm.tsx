@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { numberOnlyProps } from '@/lib/numericInput';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import { useAuth } from '@/context/AuthContext';
 import Image from 'next/image';
 import { useSessionUser } from '@/hooks/useSessionUser';
@@ -140,7 +142,7 @@ const SettingsForm = ({
         toast.error(res.message || 'Failed to update profile');
       }
     } catch (err: any) {
-      toast.error(err?.message || 'An error occurred while updating profile');
+      toast.error(getFriendlyErrorMessage(err, 'We couldn’t update your profile. Please try again.'));
     } finally {
       setIsSaving(false);
     }
@@ -230,7 +232,7 @@ const SettingsForm = ({
       await resetPassword(currentUser.email);
       toast.info('Password reset email sent to ' + currentUser.email);
     } catch (error) {
-      toast.error('Failed to send reset email');
+      toast.error(getFriendlyErrorMessage(error, 'We couldn’t send the reset email. Please try again shortly.'));
     }
   };
 
@@ -459,7 +461,7 @@ const SettingsForm = ({
                       Account Verified
                     </h4>
                     <p className="text-xs text-blue-700">
-                      Your account is secured with Firebase authentication.
+                      Your account is protected with secure sign-in.
                     </p>
                   </div>
                 </div>
@@ -532,11 +534,13 @@ const SettingsForm = ({
                       <div className="flex gap-4">
                         <Input
                           type="number"
+                          {...numberOnlyProps({ decimal: true })}
                           value={adminSettings.globalCommission}
                           onChange={(e) =>
                             setAdminSettings({
                               ...adminSettings,
-                              globalCommission: parseFloat(e.target.value),
+                              // Empty field would otherwise store NaN
+                              globalCommission: Number(e.target.value) || 0,
                             })
                           }
                           className="max-w-[200px] text-black"

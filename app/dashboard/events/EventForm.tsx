@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import { numberOnlyProps } from '@/lib/numericInput';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import { useRouter } from 'next/navigation';
 import { createEvent, updateEvent } from '@/actions/events';
 import { EventItem } from '@/app/(root)/events/_components/EventCard';
@@ -358,7 +360,7 @@ export default function EventForm({
       router.refresh();
     } catch (error: any) {
       console.error(error);
-      toast.error(`Error: ${error.message || 'Operation failed'}`, {
+      toast.error(getFriendlyErrorMessage(error, 'We couldn’t save the event. Please try again.'), {
         id: toastId,
       });
     } finally {
@@ -583,6 +585,7 @@ export default function EventForm({
                     <Input
                       id="seatsRemaining"
                       type="number"
+                      {...numberOnlyProps()}
                       value={formState.seatsRemaining}
                       className='text-black'
                       onChange={(e) =>

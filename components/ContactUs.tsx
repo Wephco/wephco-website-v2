@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import { toPhoneNumber } from '@/lib/numericInput';
 import { FaWhatsapp, FaPhone, FaEnvelope } from 'react-icons/fa6';
 import { toast } from 'react-toastify';
 import { createContactRequest } from '@/actions/contact';
 import { IContactUs } from '@/interfaces/userInterface';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 
 const ContactUs = () => {
   const [name, setFullName] = useState('');
@@ -37,12 +39,18 @@ const ContactUs = () => {
 
     try {
       await createContactRequest(contactUsData as IContactUs);
-      toast.success('Message sent successfully');
+      toast.success('Thank you! Your inquiry has been sent and our team will be in touch shortly.');
+      clearForm();
     } catch (error) {
-      toast.error((error as Error).message);
+      console.error('Contact form error:', error);
+      toast.error(
+        getFriendlyErrorMessage(
+          error,
+          'We couldn’t send your inquiry right now. Please try again, or reach us on WhatsApp.'
+        )
+      );
     } finally {
       setLoading(false);
-      clearForm();
     }
   };
 
@@ -145,7 +153,7 @@ const ContactUs = () => {
                 <input
                   type='tel'
                   value={phoneNumber}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => setPhone(toPhoneNumber(e.target.value))}
                   className='w-full bg-background-dark/50 border border-primary/20 rounded-lg px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none mb-2'
                   placeholder='Phone Number'
                   required

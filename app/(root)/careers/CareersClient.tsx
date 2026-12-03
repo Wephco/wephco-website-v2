@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import { ICareerJob } from '@/interfaces/careerInterface';
 import { submitJobApplication, uploadCareerCV } from '@/actions/careers';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
+import { numberOnlyProps, toPhoneNumber } from '@/lib/numericInput';
 import { uploadFile } from '@/lib/helperFunctions';
 import { toast } from 'react-toastify';
 
@@ -178,7 +180,7 @@ export default function CareersClient({ initialJobs }: CareersClientProps) {
       }
 
       if (!downloadUrl) {
-        throw new Error('Could not retrieve download URL for uploaded CV.');
+        throw new Error('We couldn’t upload your CV. Please try again.');
       }
 
       setResumeUrl(downloadUrl);
@@ -186,7 +188,12 @@ export default function CareersClient({ initialJobs }: CareersClientProps) {
       toast.success('CV uploaded successfully.');
     } catch (error: any) {
       console.error('Resume upload error:', error);
-      toast.error(error?.message || 'Failed to upload CV. Please try again.');
+      toast.error(
+        getFriendlyErrorMessage(
+          error,
+          'We couldn’t upload your CV. Please try again, or use a PDF or Word file under 10MB.'
+        )
+      );
     } finally {
       setUploadingResume(false);
       if (cvInputRef.current) {
@@ -237,7 +244,13 @@ export default function CareersClient({ initialJobs }: CareersClientProps) {
         toast.error(res.error || 'Failed to submit application.');
       }
     } catch (error) {
-      toast.error('An error occurred while submitting your application.');
+      console.error('Job application error:', error);
+      toast.error(
+        getFriendlyErrorMessage(
+          error,
+          'We couldn’t submit your application. Please check your connection and try again.'
+        )
+      );
     } finally {
       setSubmitting(false);
     }
@@ -633,7 +646,7 @@ export default function CareersClient({ initialJobs }: CareersClientProps) {
                     type="tel"
                     required
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(toPhoneNumber(e.target.value))}
                     placeholder="+234 800 000 0000"
                     className="w-full bg-white/5 border border-white/15 focus:border-primary rounded-xl px-4 py-3 text-sm text-white outline-none"
                   />
@@ -644,10 +657,13 @@ export default function CareersClient({ initialJobs }: CareersClientProps) {
                     Years of Experience
                   </label>
                   <input
-                    type="text"
+                    type="number"
+                    {...numberOnlyProps()}
+                    min="0"
+                    max="60"
                     value={yearsOfExperience}
                     onChange={(e) => setYearsOfExperience(e.target.value)}
-                    placeholder="e.g. 5+ Years in Luxury Real Estate"
+                    placeholder="e.g. 5"
                     className="w-full bg-white/5 border border-white/15 focus:border-primary rounded-xl px-4 py-3 text-sm text-white outline-none"
                   />
                 </div>

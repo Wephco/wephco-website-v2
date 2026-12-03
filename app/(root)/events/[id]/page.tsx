@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { toPhoneNumber } from '@/lib/numericInput';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useParams } from 'next/navigation';
@@ -487,7 +488,7 @@ export default function EventDetailPage() {
                     disabled={isSoldOut || isPast}
                     placeholder="+234..."
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(toPhoneNumber(e.target.value))}
                     className="w-full bg-slate-800/50 border border-white/10 rounded-lg px-4 py-2.5 text-xs text-white focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-slate-600 disabled:opacity-50"
                   />
                 </div>

@@ -1,5 +1,7 @@
 'use server';
 
+
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import { EventItem } from "@/app/(root)/events/_components/EventCard";
 import { createDocument, getDocument, getAllDocuments, updateDocument, deleteDocument } from "@/firebase/firebaseConfig";
 import { serializeDoc } from "@/lib/utils";
@@ -215,7 +217,7 @@ export const reserveEventSeat = async ({
         console.error("Error reserving event seat:", error);
         return {
             success: false,
-            error: error.message || "Failed to reserve seat for event.",
+            error: getFriendlyErrorMessage(error, "We couldn’t reserve your seat. Please try again."),
         };
     }
 };

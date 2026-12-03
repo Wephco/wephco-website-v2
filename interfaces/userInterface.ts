@@ -91,6 +91,8 @@ export interface IConsultation {
     id?: string;
     service: string;
     meetingDate: Date;
+    /** Booked time slot in Abuja time, e.g. "02:00 PM" */
+    meetingTime?: string;
     meetingLocation: string;
     phoneNumber: string;
     email: string;
@@ -101,6 +103,12 @@ export interface IConsultation {
     status: boolean;
     createdAt?: Date;
     notes?: string[];
+    /** Google Calendar event on the office calendar */
+    calendarStatus?: 'created' | 'failed' | 'not_configured';
+    calendarEventId?: string;
+    calendarEventLink?: string;
+    /** Google Meet link, for virtual consultations */
+    meetLink?: string;
 }
 
 export interface IAffiliate {

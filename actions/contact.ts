@@ -8,15 +8,26 @@ import { FIRESTORE_COLLECTIONS } from "@/lib/constants";
 const COLLECTION_NAME = FIRESTORE_COLLECTIONS.INQUIRY;
 
 export const createContactRequest = async (contactData: IContactUs): Promise<IContactUs> => {
+    if (!contactData.name?.trim() || !contactData.email?.trim() || !contactData.phoneNumber?.trim()) {
+        throw new Error('Please fill in your name, email address and phone number.');
+    }
+
     const data = {
-        name: contactData.name,
-        email: contactData.email,
-        phoneNumber: contactData.phoneNumber,
+        name: contactData.name.trim(),
+        email: contactData.email.trim(),
+        phoneNumber: contactData.phoneNumber.trim(),
+        message: contactData.message?.trim() || '',
         status: false,
         createdAt: new Date(),
     };
-    
-    const id = await createDocument(COLLECTION_NAME, data);
+
+    let id: string;
+    try {
+        id = await createDocument(COLLECTION_NAME, data);
+    } catch (error) {
+        console.error('Error creating contact request:', error);
+        throw new Error('We couldn’t send your inquiry right now. Please try again shortly.');
+    }
     
     return {
         id,

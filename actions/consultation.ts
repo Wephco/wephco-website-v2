@@ -3,7 +3,8 @@
 import { IConsultation } from "@/interfaces/userInterface";
 import { createDocument, getAllDocuments, updateDocument } from "@/firebase/firebaseConfig";
 import { serializeDoc } from "@/lib/utils";
-import { FIRESTORE_COLLECTIONS } from "@/lib/constants";
+import { FIRESTORE_COLLECTIONS, CONSULTATION_TIME_SLOTS } from "@/lib/constants";
+import { createConsultationEvent } from "@/lib/googleCalendar";
 
 const COLLECTION_NAME = FIRESTORE_COLLECTIONS.CONSULTATIONS;
 
@@ -38,10 +39,21 @@ export const getConsultations = async (): Promise<IConsultation[]> => {
 };
 
 export const createConsultation = async (data: IConsultation): Promise<IConsultation> => {
+    // Only the slots offered on the page can be booked
+    const meetingTime = CONSULTATION_TIME_SLOTS.includes(data.meetingTime || "")
+        ? data.meetingTime!
+        : "";
+    if (data.meetingTime && !meetingTime) {
+        throw new Error("Please choose one of the available time slots.");
+    }
+
+    let id: string;
+    let payload;
     try {
-        const payload = {
+        payload = {
             service: data.service,
             meetingDate: data.meetingDate instanceof Date ? data.meetingDate : new Date(data.meetingDate),
+            meetingTime,
             meetingLocation: data.meetingLocation || "",
             phoneNumber: data.phoneNumber,
             email: data.email,
@@ -53,14 +65,50 @@ export const createConsultation = async (data: IConsultation): Promise<IConsulta
             createdAt: new Date(),
         };
 
-        const id = await createDocument(COLLECTION_NAME, payload);
-
-        return {
-            id,
-            ...payload,
-        } as unknown as IConsultation;
+        id = await createDocument(COLLECTION_NAME, payload);
     } catch (error) {
         console.error("Error creating consultation:", error);
         throw new Error("Failed to create consultation");
     }
+
+    // Add the booking to the office Google Calendar. The booking is already
+    // saved, so a calendar problem is recorded but never fails the request.
+    let calendarFields: Partial<IConsultation> = {};
+    if (meetingTime && !Number.isNaN(payload.meetingDate.getTime())) {
+        const event = await createConsultationEvent({
+            consultationId: id,
+            service: payload.service,
+            // The page sends a date-only value, which is stored as midnight UTC
+            date: payload.meetingDate.toISOString().slice(0, 10),
+            time: meetingTime,
+            meetingLocation: payload.meetingLocation,
+            name: payload.name,
+            email: payload.email,
+            phoneNumber: payload.phoneNumber,
+            organizationName: payload.organizationName,
+            preferredModeOfContact: payload.preferredModeOfContact,
+            details: payload.details,
+        });
+
+        calendarFields = event.created
+            ? {
+                calendarStatus: "created",
+                calendarEventId: event.eventId,
+                calendarEventLink: event.eventLink || "",
+                meetLink: event.meetLink || "",
+            }
+            : { calendarStatus: event.reason === "not_configured" ? "not_configured" : "failed" };
+
+        try {
+            await updateDocument(COLLECTION_NAME, id, calendarFields);
+        } catch (error) {
+            console.error(`Could not save calendar details for consultation ${id}:`, error);
+        }
+    }
+
+    return {
+        id,
+        ...payload,
+        ...calendarFields,
+    } as unknown as IConsultation;
 };

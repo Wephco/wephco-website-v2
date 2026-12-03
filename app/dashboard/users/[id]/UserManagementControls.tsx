@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { numberOnlyProps } from '@/lib/numericInput';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import { IUserInfo } from '@/interfaces/userInterface';
 import { Button } from '@/components/ui/button';
 import {
@@ -41,7 +43,7 @@ export function UserManagementControls({ user }: { user: IUserInfo }) {
       router.refresh();
     } catch (error) {
       console.error(error);
-      alert('Failed to credit commission');
+      alert(getFriendlyErrorMessage(error, 'We couldn’t credit the commission. Please try again.'));
     } finally {
       setIsCrediting(false);
     }
@@ -58,7 +60,7 @@ export function UserManagementControls({ user }: { user: IUserInfo }) {
       router.refresh();
     } catch (error) {
       console.error(error);
-      alert('Failed to update account status');
+      alert(getFriendlyErrorMessage(error, 'We couldn’t update the account status. Please try again.'));
     } finally {
       setIsTogglingStatus(false);
     }
@@ -93,6 +95,7 @@ export function UserManagementControls({ user }: { user: IUserInfo }) {
                 <Input
                   id="amount"
                   type="number"
+                  {...numberOnlyProps({ decimal: true })}
                   step="0.01"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}

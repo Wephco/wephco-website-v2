@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import { toPhoneNumber } from '@/lib/numericInput';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import Link from 'next/link';
 import {
   LayoutDashboard,
@@ -79,8 +81,14 @@ export default function PropertyManagementPage() {
         message: '',
       });
       setDemoModalOpen(false);
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to submit request');
+    } catch (err) {
+      console.error('Property management inquiry error:', err);
+      toast.error(
+        getFriendlyErrorMessage(
+          err,
+          'We couldn’t submit your inquiry right now. Please try again shortly.'
+        )
+      );
     } finally {
       setLoading(false);
     }
@@ -286,7 +294,7 @@ export default function PropertyManagementPage() {
                 <div className="py-3 border-y border-slate-800">
                   <span className="text-2xl font-black text-primary">10%</span>
                   <span className="text-xs text-slate-300 ml-1">of gross monthly rent</span>
-                  <p className="text-[11px] text-emerald-400 font-semibold mt-1">Audit Fee: ₦500,000 flat (100% creditable)</p>
+                  <p className="text-[11px] text-emerald-400 font-semibold mt-1">Audit Fee: ₦350,000 flat (100% creditable)</p>
                 </div>
                 <ul className="space-y-2 text-xs text-slate-300">
                   <li className="flex items-start gap-2">
@@ -325,7 +333,7 @@ export default function PropertyManagementPage() {
                 <div className="py-3 border-y border-slate-800">
                   <span className="text-2xl font-black text-primary">12%</span>
                   <span className="text-xs text-slate-300 ml-1">of gross monthly rent</span>
-                  <p className="text-[11px] text-emerald-400 font-semibold mt-1">Audit Fee: ₦1,000,000 flat (100% creditable)</p>
+                  <p className="text-[11px] text-emerald-400 font-semibold mt-1">Audit Fee: ₦650,000 flat (100% creditable)</p>
                 </div>
                 <ul className="space-y-2 text-xs text-slate-300">
                   <li className="flex items-start gap-2">
@@ -364,7 +372,7 @@ export default function PropertyManagementPage() {
                 <div className="py-3 border-y border-slate-800">
                   <span className="text-2xl font-black text-primary">18%</span>
                   <span className="text-xs text-slate-300 ml-1">of gross booking rev.</span>
-                  <p className="text-[11px] text-emerald-400 font-semibold mt-1">Audit Fee: ₦1,200,000 flat (100% creditable)</p>
+                  <p className="text-[11px] text-emerald-400 font-semibold mt-1">Audit Fee: ₦950,000 flat (100% creditable)</p>
                 </div>
                 <ul className="space-y-2 text-xs text-slate-300">
                   <li className="flex items-start gap-2">
@@ -403,7 +411,7 @@ export default function PropertyManagementPage() {
                 <div className="py-3 border-y border-slate-800">
                   <span className="text-2xl font-black text-primary">15%</span>
                   <span className="text-xs text-slate-300 ml-1">+ Yield Bonus</span>
-                  <p className="text-[11px] text-emerald-400 font-semibold mt-1">Audit Fee: ₦2,000,000 flat (100% creditable)</p>
+                  <p className="text-[11px] text-emerald-400 font-semibold mt-1">Audit Fee: ₦1,500,000 flat (100% creditable)</p>
                 </div>
                 <ul className="space-y-2 text-xs text-slate-200">
                   <li className="flex items-start gap-2">
@@ -876,7 +884,7 @@ export default function PropertyManagementPage() {
                     type="tel"
                     required
                     value={demoForm.phone}
-                    onChange={(e) => setDemoForm({ ...demoForm, phone: e.target.value })}
+                    onChange={(e) => setDemoForm({ ...demoForm, phone: toPhoneNumber(e.target.value) })}
                     placeholder="+234 ..."
                     className="w-full bg-slate-950 border border-primary/20 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-primary"
                   />

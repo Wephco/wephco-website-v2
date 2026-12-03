@@ -4,7 +4,6 @@ import { createDocument, getAllDocuments, updateDocument, getDocument, deleteDoc
 import { serializeDoc } from "@/lib/utils";
 import { FIRESTORE_COLLECTIONS } from "@/lib/constants";
 import { randomUUID } from "crypto";
-import { headers } from "next/headers";
 import { fulfilMagazineSubscription, MagazineFulfilmentResult } from "@/lib/magazineFulfilment";
 
 const COLLECTION_NAME = FIRESTORE_COLLECTIONS.MAGAZINES;
@@ -121,15 +120,7 @@ export const confirmMagazinePayment = async ({
   transactionId?: string;
 }): Promise<MagazineFulfilmentResult> => {
   try {
-    const requestHeaders = await headers();
-    const host = requestHeaders.get('x-forwarded-host') || requestHeaders.get('host');
-    const protocol = requestHeaders.get('x-forwarded-proto') || 'https';
-
-    return await fulfilMagazineSubscription({
-      txRef,
-      transactionId,
-      siteOrigin: host ? `${protocol}://${host}` : null,
-    });
+    return await fulfilMagazineSubscription({ txRef, transactionId });
   } catch (error) {
     console.error(`Error confirming magazine payment ${txRef}:`, error);
     return { outcome: 'unavailable' };

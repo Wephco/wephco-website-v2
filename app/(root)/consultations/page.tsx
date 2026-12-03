@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, SubmitEvent } from 'react';
+import { toPhoneNumber } from '@/lib/numericInput';
 import {
   Calendar,
   Clock,
@@ -20,7 +21,11 @@ import {
 import { Loader } from '@/components/Loader';
 import { toast } from 'react-toastify';
 import { createConsultation } from '@/actions/consultation';
-import { consultationServices } from '@/lib/constants';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
+import {
+  consultationServices,
+  CONSULTATION_TIME_SLOT_OPTIONS,
+} from '@/lib/constants';
 import { sendBookingConfirmationEmail } from '@/actions/email';
 import { formatMeetingDate } from '@/lib/helperFunctions';
 import { FlutterwaveButton } from '@/components/flutterwave/FlutterwaveButton';
@@ -50,7 +55,7 @@ const ConsultationsPage = () => {
     email: '',
     organizationName: '',
     name: '',
-    priceRange: '$200k - $1M',
+    priceRange: 'N/A',
     details: '',
   });
 
@@ -59,7 +64,9 @@ const ConsultationsPage = () => {
       HTMLSelectElement | HTMLInputElement | HTMLTextAreaElement
     >
   ) => {
-    const { name, value } = e.target;
+    const { name, type } = e.target;
+    // Phone fields only accept digits (and a leading +)
+    const value = type === 'tel' ? toPhoneNumber(e.target.value) : e.target.value;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -86,11 +93,16 @@ const ConsultationsPage = () => {
 
     try {
       // Structure details nicely to save all details into the DB schema
-      const fullDetails = `Price Range: ${formData.priceRange}\nPreferred Time: ${formData.meetingTime}\nOrganization: ${formData.organizationName || 'None'}\n\nMessage: ${formData.details}`;
+      const priceRangeLine =
+        formData.priceRange && formData.priceRange !== 'N/A'
+          ? `Price Range: ${formData.priceRange}\n`
+          : '';
+      const fullDetails = `${priceRangeLine}Preferred Time: ${formData.meetingTime}\nOrganization: ${formData.organizationName || 'None'}\n\nMessage: ${formData.details}`;
 
       const consultation = await createConsultation({
         service: formData.service,
         meetingDate: new Date(formData.meetingDate),
+        meetingTime: formData.meetingTime,
         meetingLocation: formData.meetingLocation,
         phoneNumber: formData.phoneNumber,
         email: formData.email,
@@ -105,19 +117,28 @@ const ConsultationsPage = () => {
         'Your private consultation request has been scheduled successfully!'
       );      
 
-      // send email to the user confirming the consultation booking
-      await sendBookingConfirmationEmail({
-        toEmail: formData.email,
-        props: {
-          customerName: formData.name,
-          bookingId: consultation.id,
-          serviceName: formData.service,
-          bookingDate: formatMeetingDate(formData.meetingDate),
-          bookingTime: formData.meetingTime,
-          meetingLocation: formData.meetingLocation === 'virtual' ? 'Virtual (Google Meet)' : 'Physical',
-          meetingLink: formData.meetingLocation === 'virtual' ? 'Virtual meeting link will be sent to your email address soon' : 'Los Angeles Mall, Kado, Abuja',
-        },
-      });
+      // send email to the user confirming the consultation booking.
+      // The booking is already saved, so a failed email must not show an error.
+      try {
+        await sendBookingConfirmationEmail({
+          toEmail: formData.email,
+          props: {
+            customerName: formData.name,
+            bookingId: consultation.id,
+            serviceName: formData.service,
+            bookingDate: formatMeetingDate(formData.meetingDate),
+            bookingTime: formData.meetingTime,
+            meetingLocation: formData.meetingLocation === 'virtual' ? 'Virtual (Google Meet)' : 'Physical',
+            meetingLink:
+              formData.meetingLocation === 'virtual'
+                ? consultation.meetLink ||
+                  'Virtual meeting link will be sent to your email address soon'
+                : 'Los Angeles Mall, Kado, Abuja',
+          },
+        });
+      } catch (emailErr) {
+        console.warn('Failed to send booking confirmation email:', emailErr);
+      }
 
       if (formData.service === 'Private Consulting') {
         flutterwaveRef.current?.click();
@@ -134,13 +155,17 @@ const ConsultationsPage = () => {
         email: '',
         organizationName: '',
         name: '',
-        priceRange: '$2M - $5M',
+        priceRange: 'N/A',
         details: '',
       });
       setActiveStep(1);
     } catch (error) {
+      console.error('Consultation booking error:', error);
       toast.error(
-        (error as Error).message || 'Something went wrong. Please try again.'
+        getFriendlyErrorMessage(
+          error,
+          'We couldn’t book your consultation right now. Please try again shortly.'
+        )
       );
     } finally {
       setLoading(false);
@@ -406,10 +431,11 @@ const ConsultationsPage = () => {
                         onChange={handleChange}
                         className="w-full bg-slate-900/90 border border-primary/30 rounded-xl p-3.5 text-slate-100 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all cursor-pointer"
                       >
-                        <option value="09:00 AM">09:00 AM (Morning)</option>
-                        <option value="11:00 AM">11:00 AM (Late Morning)</option>
-                        <option value="02:00 PM">02:00 PM (Afternoon)</option>
-                        <option value="04:00 PM">04:00 PM (Late Afternoon)</option>
+                        {CONSULTATION_TIME_SLOT_OPTIONS.map((slot) => (
+                          <option key={slot.value} value={slot.value}>
+                            {slot.label}
+                          </option>
+                        ))}
                       </select>
                     </div>
 
@@ -536,7 +562,10 @@ const ConsultationsPage = () => {
 
                     <div className="space-y-1">
                       <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                        Investment Price Range
+                        Investment Price Range{' '}
+                        <span className="normal-case font-medium text-slate-500">
+                          (optional)
+                        </span>
                       </label>
                       <select
                         name="priceRange"
@@ -544,11 +573,11 @@ const ConsultationsPage = () => {
                         onChange={handleChange}
                         className="w-full bg-slate-900/90 border border-primary/30 rounded-xl p-3.5 text-slate-100 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all cursor-pointer"
                       >
+                        <option value="N/A">N/A</option>
                         <option value="$200k - $1M">Price Range: $200k - $1M</option>
                         <option value="$2M - $5M">Price Range: $2M - $5M</option>
-                        <option value="$5M - $10M">Price Range: $6M - $10M</option>
+                        <option value="$5M - $10M">Price Range: $5M - $10M</option>
                         <option value="$10M+">Price Range: $10M+</option>
-                        <option value="Not Applicable">Not Applicable</option>
                       </select>
                     </div>
 

@@ -102,7 +102,7 @@ export default async function PropertyDetailPage({
             </div>
             <div className="flex justify-between border-b pb-2 text-sm">
               <span className="text-slate-500 flex items-center gap-1">
-                <DollarSign className="h-4 w-4" /> Price
+                <DollarSign className="h-4 w-4" /> Initial Price
               </span>
               <span className="font-bold text-lg text-[#cfb53b]">
                 {formatCurrency(property.price, property.currency)}
@@ -110,7 +110,7 @@ export default async function PropertyDetailPage({
             </div>
             <div className="flex justify-between border-b pb-2 text-sm">
               <span className="text-slate-500 flex items-center gap-1">
-                <TrendingUp className="h-4 w-4" /> Yield
+                <TrendingUp className="h-4 w-4" /> Downpayment
               </span>
               <span className="font-semibold text-slate-800">
                 {property.yieldValue}%
@@ -139,6 +139,11 @@ export default async function PropertyDetailPage({
                       <span className="font-mono text-slate-700">
                         {u.square_foot} sq ft
                       </span>
+                      {Number(u.price) > 0 && (
+                        <span className="font-bold text-[#b89e2f]">
+                          {formatCurrency(Number(u.price), property.currency)}
+                        </span>
+                      )}
                     </div>
                   ))}
                 </div>

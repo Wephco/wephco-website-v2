@@ -1,5 +1,6 @@
 'use server';
 
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import { auth, db, storage } from '@/firebase/firebaseConfig';
 import { IAdminUser, Role } from '@/interfaces/userInterface';
 import crypto from 'crypto';
@@ -16,7 +17,7 @@ export async function updateUserRole(userId: string, newRole: Role) {
     console.error('Failed to update user role:', error);
     return {
       success: false,
-      message: error.message || 'Failed to update user role',
+      message: getFriendlyErrorMessage(error, 'We couldn’t update the role. Please try again.'),
     };
   }
 }
@@ -41,7 +42,7 @@ export async function updateUserProfile(userId: string, formData: FormData) {
     if (!uploadedAvatarUrl && avatarFile && avatarFile.size > 0) {
       const bucketName = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
       if (!bucketName) {
-        throw new Error('Firebase Storage bucket is not configured.');
+        throw new Error('File uploads are temporarily unavailable. Please try again later.');
       }
 
       const bucket = storage.bucket(bucketName);
@@ -106,7 +107,7 @@ export async function updateUserProfile(userId: string, formData: FormData) {
     console.error('Failed to update user profile:', error);
     return {
       success: false,
-      message: error.message || 'Failed to update user profile',
+      message: getFriendlyErrorMessage(error, 'We couldn’t update your profile. Please try again.'),
     };
   }
 }

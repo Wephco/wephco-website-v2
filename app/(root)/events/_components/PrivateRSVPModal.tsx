@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { toPhoneNumber } from '@/lib/numericInput';
 import { X, Send, Award, Ticket } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { EventItem } from './EventCard';
@@ -159,7 +160,7 @@ export function PrivateRSVPModal({
                   required
                   disabled={isSoldOut}
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => setPhone(toPhoneNumber(e.target.value))}
                   placeholder="e.g. +234 801 234 5678"
                   className="w-full bg-slate-800/50 border border-white/10 rounded-lg p-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all disabled:opacity-50"
                 />

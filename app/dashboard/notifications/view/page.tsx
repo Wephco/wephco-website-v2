@@ -109,7 +109,7 @@ export default async function ActivityLogPage() {
             Database Activity Logs
           </h2>
           <p className="text-slate-600 mt-1">
-            Real-time overview of all operations across Firestore collections
+            Real-time overview of activity across the platform
           </p>
         </div>
       </div>

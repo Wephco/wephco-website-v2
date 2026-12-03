@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { numberOnlyProps } from '@/lib/numericInput';
 import { useRouter } from 'next/navigation';
 import { createProperty, updateProperty } from '@/actions/property-management';
 import {
@@ -10,6 +11,7 @@ import {
   getPropertyType,
 } from '@/interfaces/propertyInterface';
 import { toast } from 'sonner';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -137,6 +139,7 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
         bedroom: u.bedroom?.toString() || '',
         bathroom: u.bathroom?.toString() || '',
         square_foot: u.square_foot?.toString() || '',
+        price: u.price?.toString() || '',
       }));
     }
 
@@ -159,10 +162,11 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
         bedroom: beds[idx] || beds[0] || '1',
         bathroom: baths[idx] || baths[0] || '1',
         square_foot: sqfts[idx] || sqfts[0] || '',
+        price: '',
       }));
     }
 
-    return [{ bedroom: '1', bathroom: '1', square_foot: '' }];
+    return [{ bedroom: '1', bathroom: '1', square_foot: '', price: '' }];
   });
 
   const [formState, setFormState] = useState({
@@ -202,7 +206,7 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
   const addUnit = () => {
     setUnits((prev) => [
       ...prev,
-      { bedroom: '', bathroom: '', square_foot: '' },
+      { bedroom: '', bathroom: '', square_foot: '', price: '' },
     ]);
   };
 
@@ -267,8 +271,9 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
         bedroom: String(u.bedroom).trim(),
         bathroom: String(u.bathroom).trim(),
         square_foot: String(u.square_foot).trim(),
+        price: String(u.price ?? '').trim(),
       }))
-      .filter((u) => u.bedroom || u.bathroom || u.square_foot);
+      .filter((u) => u.bedroom || u.bathroom || u.square_foot || u.price);
 
     if (validUnits.length === 0) {
       toast.warning(
@@ -339,7 +344,12 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
       router.refresh();
     } catch (error) {
       console.error(error);
-      alert(`Failed to ${mode === 'create' ? 'create' : 'update'} property`);
+      toast.error(
+        getFriendlyErrorMessage(
+          error,
+          `We couldn’t ${mode === 'create' ? 'create' : 'update'} the property. Please try again.`
+        )
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -515,12 +525,13 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                       key={idx}
                       className="grid grid-cols-12 gap-3 items-end bg-slate-50/80 border border-slate-200/80 rounded-lg p-3"
                     >
-                      <div className="col-span-4 sm:col-span-3 grid gap-1.5">
+                      <div className="col-span-6 sm:col-span-2 grid gap-1.5">
                         <Label className="text-xs text-slate-600 font-medium">
                           Bedrooms
                         </Label>
                         <Input
                           type="number"
+                          {...numberOnlyProps()}
                           min="0"
                           value={unit.bedroom}
                           onChange={(e) =>
@@ -532,12 +543,13 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                         />
                       </div>
 
-                      <div className="col-span-4 sm:col-span-4 grid gap-1.5">
+                      <div className="col-span-6 sm:col-span-2 grid gap-1.5">
                         <Label className="text-xs text-slate-600 font-medium">
                           Bathrooms
                         </Label>
                         <Input
                           type="number"
+                          {...numberOnlyProps({ decimal: true })}
                           min="0"
                           step="0.5"
                           value={unit.bathroom}
@@ -550,12 +562,14 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                         />
                       </div>
 
-                      <div className="col-span-3 sm:col-span-4 grid gap-1.5">
+                      <div className="col-span-5 sm:col-span-2 grid gap-1.5">
                         <Label className="text-xs text-slate-600 font-medium">
                           Sq Ft
                         </Label>
                         <Input
-                          type="text"
+                          type="number"
+                          {...numberOnlyProps()}
+                          min="0"
                           value={unit.square_foot}
                           onChange={(e) =>
                             handleUnitChange(idx, 'square_foot', e.target.value)
@@ -563,6 +577,24 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                           className="text-slate-800 bg-white h-9"
                           placeholder="e.g. 1200"
                           required
+                        />
+                      </div>
+
+                      <div className="col-span-6 sm:col-span-5 grid gap-1.5">
+                        <Label className="text-xs text-slate-600 font-medium">
+                          Price ({formState.currency === 'NGN' ? '₦' : '$'})
+                        </Label>
+                        <Input
+                          type="number"
+                          {...numberOnlyProps({ decimal: true })}
+                          min="0"
+                          step="any"
+                          value={unit.price ?? ''}
+                          onChange={(e) =>
+                            handleUnitChange(idx, 'price', e.target.value)
+                          }
+                          className="text-slate-800 bg-white h-9"
+                          placeholder="e.g. 250000"
                         />
                       </div>
 
@@ -599,11 +631,12 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                     <Label
                       htmlFor="price"
                       className="text-slate-700 font-semibold">
-                      Price *
+                      Initial Price *
                     </Label>
                     <Input
                       id="price"
                       type="number"
+                      {...numberOnlyProps({ decimal: true })}
                       value={formState.price}
                       onChange={(e) => handleChange('price', e.target.value)}
                       className="text-slate-800"
@@ -634,11 +667,12 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                   <Label
                     htmlFor="yieldValue"
                     className="text-slate-700 font-semibold">
-                    Yield (%)
+                    Downpayment (%)
                   </Label>
                   <Input
                     id="yieldValue"
                     type="number"
+                    {...numberOnlyProps({ decimal: true })}
                     step="0.1"
                     value={formState.yieldValue}
                     onChange={(e) => handleChange('yieldValue', e.target.value)}

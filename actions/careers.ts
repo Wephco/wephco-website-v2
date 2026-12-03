@@ -1,5 +1,6 @@
 'use server';
 
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import {
   createDocument,
   getDocument,
@@ -101,7 +102,7 @@ export async function createCareer(
     console.error('Error creating career:', error);
     return {
       success: false,
-      error: error.message || 'Failed to create career opening.',
+      error: getFriendlyErrorMessage(error, 'We couldn’t create the job posting. Please try again.'),
     };
   }
 }
@@ -145,7 +146,7 @@ export async function updateCareer(
     console.error(`Error updating career ${id}:`, error);
     return {
       success: false,
-      error: error.message || 'Failed to update career opening.',
+      error: getFriendlyErrorMessage(error, 'We couldn’t update the job posting. Please try again.'),
     };
   }
 }
@@ -162,7 +163,7 @@ export async function deleteCareer(
     console.error(`Error deleting career ${id}:`, error);
     return {
       success: false,
-      error: error.message || 'Failed to delete career opening.',
+      error: getFriendlyErrorMessage(error, 'We couldn’t delete the job posting. Please try again.'),
     };
   }
 }
@@ -203,7 +204,7 @@ export async function submitJobApplication(
     console.error('Error submitting job application:', error);
     return {
       success: false,
-      error: error.message || 'Failed to submit job application.',
+      error: getFriendlyErrorMessage(error, 'We couldn’t submit your application. Please try again.'),
     };
   }
 }
@@ -242,7 +243,7 @@ export async function updateJobApplicationStatus(
     console.error(`Error updating application status ${id}:`, error);
     return {
       success: false,
-      error: error.message || 'Failed to update application status.',
+      error: getFriendlyErrorMessage(error, 'We couldn’t update the application status. Please try again.'),
     };
   }
 }
@@ -258,7 +259,7 @@ export async function deleteJobApplication(
     console.error(`Error deleting application ${id}:`, error);
     return {
       success: false,
-      error: error.message || 'Failed to delete job application.',
+      error: getFriendlyErrorMessage(error, 'We couldn’t delete the application. Please try again.'),
     };
   }
 }
@@ -272,12 +273,12 @@ export async function uploadCareerCV(formData: FormData): Promise<{
   try {
     const file = formData.get('file') as File | null;
     if (!file || file.size === 0) {
-      throw new Error('No document file provided.');
+      throw new Error('Please choose a file to upload.');
     }
 
     const bucketName = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
     if (!bucketName) {
-      throw new Error('Firebase Storage bucket is not configured.');
+      throw new Error('File uploads are temporarily unavailable. Please try again later.');
     }
 
     const bucket = storage.bucket(bucketName);
@@ -312,7 +313,7 @@ export async function uploadCareerCV(formData: FormData): Promise<{
     console.error('Error uploading CV to Firebase Storage:', error);
     return {
       success: false,
-      error: error.message || 'Failed to upload CV to Firebase Storage.',
+      error: getFriendlyErrorMessage(error, 'We couldn’t upload your CV. Please try again.'),
     };
   }
 }

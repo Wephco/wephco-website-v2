@@ -127,39 +127,17 @@ const verifyPayment = async ({
 // Sending
 // ---------------------------------------------------------------------------
 
-/** True when the link really serves a PDF right now. */
-const servesPdf = async (url: string): Promise<boolean> => {
-  try {
-    const response = await fetch(url, { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(5000) });
-    return response.ok && (response.headers.get('content-type') || '').toLowerCase().includes('pdf');
-  } catch {
-    return false;
-  }
-};
-
 /**
- * The ways a PDF can be attached, in the order they should be tried.
- *
- * On the live site the email provider is given a link to the site's own copy
- * and downloads it itself, which avoids uploading a 10 MB file from the server
- * on every purchase. The provider accepts a link without checking it, and the
- * email would then fail later with nobody told, so the link is only used once
- * it has been confirmed to serve the PDF. Reading the file from disk is the
- * fallback, and the only option on a machine the provider cannot reach, such
- * as localhost.
+ * Paid PDFs live in /private/magazines, which the website does NOT serve.
+ * Never put them in /public: anything there can be downloaded by anyone,
+ * without paying. They are only read here, after a payment is verified, and
+ * attached to the subscriber’s email.
  */
-const pdfSources = async (
-  file: string,
-  siteOrigin: string | null
-): Promise<(() => Promise<Pick<MagazinePdf, 'content' | 'url'>>)[]> => {
-  const fromDisk = async () => ({ content: await fs.readFile(path.join(process.cwd(), 'public', file)) });
+export const MAGAZINE_PDF_DIR = path.join(process.cwd(), "private", "magazines");
 
-  const isPublicSite =
-    !!siteOrigin && /^https:///.test(siteOrigin) && !///(localhost|127.|[::1])/.test(siteOrigin);
-  const url = `${siteOrigin}/${file}`;
-
-  return isPublicSite && (await servesPdf(url)) ? [async () => ({ url }), fromDisk] : [fromDisk];
-};
+const readPdf = async (file: string): Promise<Pick<MagazinePdf, "content">> => ({
+  content: await fs.readFile(path.join(MAGAZINE_PDF_DIR, file)),
+});
 
 export type MagazineFulfilmentResult =
   | {
@@ -185,11 +163,9 @@ const CLAIM_TIMEOUT_MS = 5 * 60 * 1000;
 export const fulfilMagazineSubscription = async ({
   txRef,
   transactionId,
-  siteOrigin,
 }: {
   txRef: string;
   transactionId?: string;
-  siteOrigin: string | null;
 }): Promise<MagazineFulfilmentResult> => {
   if (!txRef) return { outcome: 'not_found' };
 
@@ -265,7 +241,7 @@ export const fulfilMagazineSubscription = async ({
     const others = documents.filter((other) => other !== document).map((other) => other.title);
     let sent = false;
 
-    for (const source of await pdfSources(document.file, siteOrigin)) {
+    for (const source of [() => readPdf(document.file)]) {
       try {
         const result = await sendMagazineEmail({
           to: email,

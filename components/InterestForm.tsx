@@ -5,6 +5,7 @@ import { Modal } from './Modal'
 import { toast } from 'react-toastify'
 import { createContactRequest } from '@/actions/contact'
 import { IContactUs } from '@/interfaces/userInterface'
+import { toPhoneNumber } from '@/lib/numericInput'
 
 const InterestForm = ({open, close}: {open: boolean; close: () => void}) => {
     const [email, setEmail] = useState('')
@@ -86,7 +87,7 @@ const InterestForm = ({open, close}: {open: boolean; close: () => void}) => {
                             type='tel'
                             id='phone'
                             value={phone}
-                            onChange={(e) => setPhone(e.target.value)}
+                            onChange={(e) => setPhone(toPhoneNumber(e.target.value))}
                             required
                             className='border rounded-md p-2'
                         />

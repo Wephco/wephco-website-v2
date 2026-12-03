@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { collection, addDoc } from 'firebase/firestore';
-import { db } from '@/firebase/firebaseClient';
+import { numberOnlyProps, toPhoneNumber } from '@/lib/numericInput';
+import { submitAffiliateApplication } from '@/actions/affiliates';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import { toast } from 'react-toastify';
 import {
   BiTrendingUp,
@@ -13,7 +14,6 @@ import {
   BiEnvelope,
   BiPhoneCall,
 } from 'react-icons/bi';
-import { FIRESTORE_COLLECTIONS } from '@/lib/constants';
 
 export default function AffiliatesPage() {
   const [name, setName] = useState('');
@@ -34,17 +34,21 @@ export default function AffiliatesPage() {
     try {
       setSubmitting(true);
 
-      // Save application details to 'agentApplications' collection in Firestore
-      await addDoc(collection(db, FIRESTORE_COLLECTIONS.AFFILIATES), {
+      const res = await submitAffiliateApplication({
         name,
-        experience: Number(experience),
+        experience,
         currentBrokerage: brokerage,
         phone,
         email,
-        message: message || 'I am interested in joining the network.',
-        verified: false,
-        createdAt: new Date(),
+        message,
       });
+
+      if (!res.success) {
+        toast.error(
+          res.error || 'We couldn’t submit your application. Please try again.'
+        );
+        return;
+      }
 
       toast.success(
         'Your application has been submitted successfully! We will review it within 48 hours.'
@@ -59,7 +63,12 @@ export default function AffiliatesPage() {
       setEmail('');
     } catch (error) {
       console.error('Error submitting application: ', error);
-      toast.error('Failed to submit application. Please try again.');
+      toast.error(
+        getFriendlyErrorMessage(
+          error,
+          'We couldn’t submit your application. Please check your connection and try again.'
+        )
+      );
     } finally {
       setSubmitting(false);
     }
@@ -288,6 +297,7 @@ export default function AffiliatesPage() {
                     <input
                       required
                       type="number"
+                      {...numberOnlyProps()}
                       placeholder="e.g. 5"
                       value={experience}
                       onChange={(e) => setExperience(e.target.value)}
@@ -319,7 +329,7 @@ export default function AffiliatesPage() {
                       type="tel"
                       placeholder="e.g. 080123456789"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => setPhone(toPhoneNumber(e.target.value))}
                       className="w-full bg-background-dark border border-white/10 rounded-lg px-4 py-3 text-slate-100 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-slate-600 text-sm"
                     />
                   </div>

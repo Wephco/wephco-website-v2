@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -54,7 +55,7 @@ export default function EventsListClient({
       router.refresh();
     } catch (error: any) {
       console.error(error);
-      toast.error(error.message || 'Failed to delete event', { id: toastId });
+      toast.error(getFriendlyErrorMessage(error, 'We couldn’t delete the event. Please try again.'), { id: toastId });
     } finally {
       setIsDeleting(null);
     }

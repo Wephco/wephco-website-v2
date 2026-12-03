@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { numberOnlyProps, toPhoneNumber } from '@/lib/numericInput';
 import {
   ImageIcon,
   FileText,
@@ -19,7 +20,39 @@ import Image from 'next/image';
 import { toast } from 'react-toastify';
 import { Loader } from '@/components/Loader';
 import { uploadFile } from '@/lib/helperFunctions';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
+import { uploadPublicFile } from '@/actions/storage';
 import { submitPropertyForSale } from '@/actions/property-management';
+
+// Server actions accept up to 10MB per request (next.config.ts)
+const MAX_UPLOAD_SIZE = 9 * 1024 * 1024;
+
+/**
+ * Uploads on the server first so signed-out visitors can attach files, and
+ * falls back to the direct browser upload if that fails.
+ */
+const uploadListingFile = async (
+  file: File,
+  folder: 'properties' | 'properties/pdfs'
+): Promise<string> => {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('folder', folder);
+
+  const res = await uploadPublicFile(formData).catch((err) => {
+    console.error('Server upload failed:', err);
+    return null;
+  });
+  if (res?.success && res.url) return res.url;
+
+  try {
+    return await uploadFile(file, folder);
+  } catch (err) {
+    console.error('Browser upload failed:', err);
+    // Prefer the server's explanation (e.g. wrong file type) when it has one
+    throw new Error(res?.error || 'We couldn’t upload your photos. Please try again.');
+  }
+};
 import { sendPropertyUploadEmail } from '@/actions/email';
 import { IProperty } from '@/interfaces/propertyInterface';
 import Select from 'react-select';
@@ -145,7 +178,14 @@ export default function SellPage() {
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
+    const files = Array.from(e.target.files || []).filter((file) => {
+      if (file.size > MAX_UPLOAD_SIZE) {
+        toast.warning(`“${file.name}” is too large. Please choose images under 9MB.`);
+        return false;
+      }
+      return true;
+    });
+    e.target.value = '';
     files.forEach((file) => {
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -164,6 +204,11 @@ export default function SellPage() {
 
   const handlePdfChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    if (file && file.size > MAX_UPLOAD_SIZE) {
+      toast.warning(`“${file.name}” is too large. Please choose a PDF under 9MB.`);
+      e.target.value = '';
+      return;
+    }
     if (file) {
       setSelectedPdf(file);
       setPdfFileName(file.name);
@@ -211,12 +256,12 @@ export default function SellPage() {
     try {
       // 1. Upload files to Storage
       const imageUrls = await Promise.all(
-        selectedFiles.map((item) => uploadFile(item.file, 'properties'))
+        selectedFiles.map((item) => uploadListingFile(item.file, 'properties'))
       );
 
       let pdfUrl = '';
       if (selectedPdf) {
-        pdfUrl = await uploadFile(selectedPdf, 'properties/pdfs');
+        pdfUrl = await uploadListingFile(selectedPdf, 'properties/pdfs');
       }
 
       // 2. Prepare Form Data for Server Action with Agent Information
@@ -286,8 +331,13 @@ export default function SellPage() {
       setSelectedPdf(null);
       setPdfFileName(null);
     } catch (error) {
-      console.error(error);
-      toast.error('Failed to submit property listing. Please try again.');
+      console.error('Property listing submission error:', error);
+      toast.error(
+        getFriendlyErrorMessage(
+          error,
+          'We couldn’t submit your listing right now. Please try again shortly.'
+        )
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -375,7 +425,7 @@ export default function SellPage() {
                   <input
                     type="tel"
                     value={formState.agentPhone}
-                    onChange={(e) => handleChange('agentPhone', e.target.value)}
+                    onChange={(e) => handleChange('agentPhone', toPhoneNumber(e.target.value))}
                     placeholder="e.g. +234 801 234 5678"
                     className="w-full bg-slate-800/60 border border-primary/20 rounded-lg p-3 text-slate-100 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
                     required
@@ -485,6 +535,7 @@ export default function SellPage() {
                         </label>
                         <input
                           type="number"
+                          {...numberOnlyProps()}
                           value={formState.bedroom}
                           onChange={(e) =>
                             handleChange('bedroom', e.target.value)
@@ -500,6 +551,7 @@ export default function SellPage() {
                         </label>
                         <input
                           type="number"
+                          {...numberOnlyProps({ decimal: true })}
                           value={formState.bathroom}
                           onChange={(e) =>
                             handleChange('bathroom', e.target.value)
@@ -516,6 +568,7 @@ export default function SellPage() {
                         </label>
                         <input
                           type="number"
+                          {...numberOnlyProps()}
                           value={formState.square_foot}
                           onChange={(e) =>
                             handleChange('square_foot', e.target.value)
@@ -543,6 +596,7 @@ export default function SellPage() {
                         </label>
                         <input
                           type="number"
+                          {...numberOnlyProps({ decimal: true })}
                           value={formState.price}
                           onChange={(e) =>
                             handleChange('price', e.target.value)

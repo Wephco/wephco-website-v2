@@ -59,10 +59,22 @@ const RegisterPage = () => {
     setAuthCodeError('');
     setLoading(true);
 
-    const isValidCode = checkAuthenticationCode(authCode.toLowerCase());
+    let isValidCode = false;
+    try {
+      isValidCode = checkAuthenticationCode(authCode.trim().toLowerCase());
+    } catch (err) {
+      console.error('Authentication code check failed:', err);
+      setAuthCodeError(
+        'Registration is temporarily unavailable. Please try again later.'
+      );
+      setLoading(false);
+      return;
+    }
 
     if (!isValidCode) {
-      setAuthCodeError('Invalid authentication code');
+      setAuthCodeError(
+        'That authentication code isn’t valid. Please check it and try again.'
+      );
       setLoading(false);
       return;
     }
@@ -70,30 +82,29 @@ const RegisterPage = () => {
     setShowAuthCodeModal(false);
 
     try {
-      const [firstName, ...lastNameParts] = name.split(' ');
+      const [firstName, ...lastNameParts] = name.trim().split(/\s+/);
       const lastName = lastNameParts.join(' ');
-      const fullName = `${firstName} ${lastName}`;
+      const fullName = `${firstName} ${lastName}`.trim();
 
-      const sessionData = await signup(email, password, fullName);
-      const userRole = sessionData?.role;
+      const sessionData = await signup(email.trim(), password, fullName);
+      const userRole = String(sessionData?.role ?? '').toUpperCase();
 
-      if (
-        ['SUPPORT', 'ADMIN', 'SUPERADMIN', 'AGENT'].includes(
-          userRole.toUpperCase()
-        )
-      ) {
+      if (['SUPPORT', 'ADMIN', 'SUPERADMIN', 'MANAGER'].includes(userRole)) {
         setSuccessMessage('Registration successful. Redirecting...');
         setTimeout(() => {
           router.push('/dashboard');
         }, 500);
       } else {
-        setError('403 Forbidden: You do not have access to the dashboard.');
+        setError(
+          'Your account was created, but it doesn’t have access to the dashboard yet. Please contact an administrator.'
+        );
         await logout();
       }
     } catch (err) {
+      console.error('Registration error:', err);
       const errorMessage = getErrorMessage(
         err,
-        'Registration failed. Please verify your details and try again.'
+        'We couldn’t create your account. Please check your details and try again.'
       );
       setError(errorMessage);
     } finally {

@@ -54,25 +54,24 @@ const LoginPage = () => {
       }
 
       const sessionData = await login(email, password);
-      const userRole = sessionData?.role;
+      const userRole = String(sessionData?.role ?? '').toUpperCase();
 
-      if (
-        ['SUPPORT', 'ADMIN', 'SUPERADMIN', 'MANAGER'].includes(
-          userRole.toUpperCase()
-        )
-      ) {
+      if (['SUPPORT', 'ADMIN', 'SUPERADMIN', 'MANAGER'].includes(userRole)) {
         setSuccessMessage('Login successful. Redirecting...');
         setTimeout(() => {
           router.push('/dashboard');
         }, 500);
       } else {
-        setError('403 Forbidden: You do not have access to the dashboard.');
+        setError(
+          'Your account doesn’t have access to the dashboard. Please contact an administrator if you believe this is a mistake.'
+        );
         await logout();
       }
     } catch (err) {
+      console.error('Login error:', err);
       const errorMessage = getErrorMessage(
         err,
-        'Login failed. Please check your email and password.'
+        'We couldn’t sign you in. Please check your email and password and try again.'
       );
       setError(errorMessage);
     } finally {
@@ -99,9 +98,10 @@ const LoginPage = () => {
       );
       setForgotEmail('');
     } catch (err) {
+      console.error('Password reset error:', err);
       const errorMessage = getErrorMessage(
         err,
-        'Failed to send password reset email.'
+        'We couldn’t send the reset link right now. Please try again shortly.'
       );
       setForgotError(errorMessage);
     } finally {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { getFriendlyErrorMessage } from '@/lib/errorMessages';
 import { useRouter } from 'next/navigation';
 import { ColumnDef } from '@tanstack/react-table';
 import { IProperty, getPropertyType } from '@/interfaces/propertyInterface';
@@ -43,7 +44,7 @@ function FeaturedCell({ property }: { property: IProperty }) {
         toast.error(res.error || 'Failed to update featured status.');
       }
     } catch (err: any) {
-      toast.error(err.message || 'An error occurred.');
+      toast.error(getFriendlyErrorMessage(err, 'We couldn’t update this property. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -184,7 +185,7 @@ export const columns: ColumnDef<IProperty>[] = [
       <Button
         variant="ghost"
         onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Price
+        Initial Price
         <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),

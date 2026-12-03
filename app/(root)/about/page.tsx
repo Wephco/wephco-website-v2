@@ -233,12 +233,12 @@ export default function AboutPage() {
                 <blockquote className="text-base font-bold text-white italic">
                   &ldquo;At Wephco, every investment begins with trust and ends with lasting value.&rdquo;
                 </blockquote>
-                <Link
-                  href="/consultations"
+                <a
+                  href="mailto:office.wephco@gmail.com"
                   className="bg-primary text-background-dark text-xs font-extrabold px-6 py-3 rounded-lg uppercase tracking-wider hover:bg-primary/90 transition-all shrink-0"
                 >
                   Connect With CEO
-                </Link>
+                </a>
               </div>
             </div>
           </div>

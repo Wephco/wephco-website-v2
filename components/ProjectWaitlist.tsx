@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { toPhoneNumber } from '@/lib/numericInput';
 import Image from 'next/image';
 import {
   Sparkles,
@@ -124,7 +125,9 @@ export const ProjectWaitlist: React.FC<ProjectWaitlistProps> = ({
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
-    const { name, value } = e.target;
+    const { name, type } = e.target;
+    // Phone fields only accept digits (and a leading +)
+    const value = type === 'tel' ? toPhoneNumber(e.target.value) : e.target.value;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
